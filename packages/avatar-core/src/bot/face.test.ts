@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { EYE_H, EYE_SPLIT, EYE_W, REST_GAZE, eyePoses, type HeadGaze } from './face.js'
+import {
+  BLINK_DUR,
+  EYE_H,
+  EYE_SPLIT,
+  EYE_W,
+  REST_GAZE,
+  blinkWindowAt,
+  eyePoses,
+  liveliness,
+  type HeadGaze
+} from './face.js'
 
 /**
  * Valeurs relevees image par image sur la video de reference (unites : rayon de
@@ -97,5 +107,48 @@ describe('yeux poses sur une sphere', () => {
   it('fait passer un oeil derriere la sphere quand la tete tourne fort', () => {
     const [, loin] = eyePoses({ yaw: 80, pitch: 0, roll: 0 }, 1)
     expect(loin.depth).toBeLessThan(0)
+  })
+})
+
+describe('calendrier des clignements', () => {
+  it('expose la duree mesuree du clignement', () => {
+    expect(BLINK_DUR).toBe(0.18)
+  })
+
+  it('place le premier clignement a 1,4 s, comme le calendrier peint', () => {
+    expect(blinkWindowAt(0)).toEqual({ closing: false, nextIn: 1.4 })
+    expect(blinkWindowAt(1.2).closing).toBe(false)
+    expect(blinkWindowAt(1.2).nextIn).toBeCloseTo(0.2, 10)
+  })
+
+  it('dit closing pendant toute la fenetre, bornes comprises', () => {
+    expect(blinkWindowAt(1.4).closing).toBe(true)
+    expect(blinkWindowAt(1.4 + BLINK_DUR / 2).closing).toBe(true)
+    expect(blinkWindowAt(1.4 + BLINK_DUR).closing).toBe(true)
+    expect(blinkWindowAt(1.4 + BLINK_DUR + 0.01).closing).toBe(false)
+    // et la paupiere peinte est bien en train de se fermer au milieu
+    expect(liveliness(1.4 + BLINK_DUR / 2).lid).toBeLessThan(0.2)
+  })
+
+  it('pointe nextIn sur un vrai debut de clignement, meme depuis une fenetre', () => {
+    for (const t of [0, 1.45, 7.3, 123.4]) {
+      const { nextIn } = blinkWindowAt(t)
+      expect(Number.isFinite(nextIn)).toBe(true)
+      expect(blinkWindowAt(t + nextIn).closing).toBe(true)
+    }
+  })
+
+  it('couvre bien au-dela du quart d heure : un avatar monte longtemps cligne encore', () => {
+    // l'ancienne table s'arretait a 900 s ; a ces dates-la le prochain
+    // clignement doit rester a quelques secondes, jamais a l'infini
+    for (const t of [5000, 20000, 80000]) {
+      const w = blinkWindowAt(t)
+      expect(Number.isFinite(w.nextIn), `t=${t}`).toBe(true)
+      expect(w.nextIn).toBeLessThan(5)
+    }
+  })
+
+  it('rend Infinity au-dela de la table, sans fermer les yeux', () => {
+    expect(blinkWindowAt(90000)).toEqual({ closing: false, nextIn: Infinity })
   })
 })

@@ -1,7 +1,7 @@
 import { arcRender, type ArcRender, type DotRender } from './decor.js'
 import { blendExpression, type BotExpression } from './expressions.js'
 import { decalageDesYeux } from './eyefit.js'
-import { blinkScale, eyePoses, liveliness } from './face.js'
+import { blinkScale, blinkWindowAt, eyePoses, liveliness } from './face.js'
 import { clamp, easings, lerp, r2 } from './math.js'
 import {
   blend,
@@ -70,6 +70,17 @@ export interface Look {
   mix: number
   spin: number
   wander: number
+}
+
+/**
+ * Ce que le moteur sait de son propre mouvement a un instant donne, pour qui
+ * pilote la cadence d'affichage : `full` dit s'il faut echantillonner a chaque
+ * image, `wakeIn` dans combien de temps (en secondes) ce sera de nouveau le
+ * cas quand ce n'est pas deja fait — `Infinity` si rien de prevu n'est connu.
+ */
+export interface MotionActivity {
+  full: boolean
+  wakeIn: number
 }
 
 const NO_LOOK: Look = { yaw: 0, pitch: 0, mix: 0, spin: 0, wander: 1 }
@@ -419,6 +430,52 @@ export class BotEngine {
     this.tCur = now
     // Dans la video, chaque changement de forme est masque par un clignement.
     if (STATE_BY_ID.get(id)?.blinkIn) this.blinkAt = now
+  }
+
+  /**
+   * Le mouvement a l'instant `now` demande-t-il un echantillonnage a chaque
+   * image ?
+   *
+   * Le moteur interpole deja tout correctement, mais seulement pour qui
+   * l'echantillonne assez souvent : un clignement entier tient en 0,18 s, et un
+   * pilote qui n'appelle `sample` qu'a basse cadence le traverse en quelques
+   * points — les paupieres ne se ferment jamais tout a fait a l'ecran. Cette
+   * methode dit donc au pilote quand monter en cadence, et quand il peut se
+   * contenter d'une image de loin en loin.
+   *
+   * Lecture seule, comme `sample` : elle ne lit que les dates que les setters
+   * ont posees et le calendrier des clignements, et ne touche a rien — appeler
+   * ou ne pas appeler `activity` ne change aucune image.
+   */
+  activity(now: number): MotionActivity {
+    const def = STATE_BY_ID.get(this.cur)!
+    const blink = blinkWindowAt(now)
+    // Un etat qui n'est pas un etat de repos a sa pose pour animation : elle
+    // bouge a chaque instant, il n'y a pas de regime lent pour elle.
+    const auRepos = def.baseFace && def.baseBody
+    // Un regard ne compte que s'il commande vraiment quelque chose : la cible
+    // de repos (`mix` nul, pas de tour) laisse la derive vivre a basse cadence.
+    const lookActif =
+      this.look.mix > 0 || this.look.spin !== 0 || this.lookPrev.mix > 0 || this.lookPrev.spin !== 0
+    const full =
+      !auRepos ||
+      now - this.tCur < def.morph ||
+      (this.exprPrev !== null && now - this.exprAt < BotEngine.SHAPE_MORPH) ||
+      (this.shapePrev !== null && now - this.shapeAt < BotEngine.SHAPE_MORPH) ||
+      (lookActif && now - this.lookAt < this.lookMorph) ||
+      now - this.blinkAt < 0.2 ||
+      blink.closing ||
+      // On monte en cadence un peu AVANT le clignement : commencer a
+      // echantillonner au premier instant de la fermeture, c'est deja avoir
+      // manque son entree si la boucle d'affichage est en retard d'une image.
+      blink.nextIn <= 0.12
+    if (full) return { full: true, wakeIn: 0 }
+    // Hors regime plein, le seul rendez-vous connu est le prochain
+    // clignement, moins son pre-roll ci-dessus.
+    return {
+      full: false,
+      wakeIn: Number.isFinite(blink.nextIn) ? blink.nextIn - 0.12 : Infinity
+    }
   }
 
   sample(now: number): BotFrame {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { BotEngine } from './engine.js'
 import { radiusAtAngle } from './shape.js'
-import { EXPRESSION_BY_ID } from './expressions.js'
-import { REST_GAZE } from './face.js'
+import { EXPRESSIONS, EXPRESSION_BY_ID } from './expressions.js'
+import { REST_GAZE, blinkWindowAt } from './face.js'
 import { SHAPE_BY_ID } from './skins.js'
 import { SEQUENCE, STATES, type StateId } from './states.js'
 
@@ -539,5 +539,100 @@ describe('changement d etat pendant un fondu', () => {
     // aucune image vide, et le "!" d'`alert` bouge encore pendant qu'il se fond
     expect(images.every((p) => p.length > 0)).toBe(true)
     expect(new Set(images.slice(-12)).size).toBeGreaterThan(1)
+  })
+})
+
+/**
+ * `activity` : ce que le moteur declare de son propre mouvement, pour que le
+ * pilote sache quand echantillonner a chaque image et quand il peut ralentir.
+ * Les dates « calmes » sont cherchees dans le calendrier des clignements
+ * lui-meme : a la main, on tomberait une fois sur deux en pleine fermeture.
+ */
+describe('activity', () => {
+  /** Premiere date >= `from` ou le prochain clignement est a plus de `marge` s. */
+  function calme(from: number, marge = 2): number {
+    for (let t = from; t < from + 30; t += 0.05) {
+      const w = blinkWindowAt(t)
+      if (!w.closing && w.nextIn > marge) return t
+    }
+    throw new Error('aucune date calme trouvee')
+  }
+
+  it('est au repos sur idle installe, avec reveil juste avant le prochain clignement', () => {
+    const e = new BotEngine(100, 'idle')
+    const t = calme(10)
+    const act = e.activity(t)
+    expect(act.full).toBe(false)
+    expect(act.wakeIn).toBeCloseTo(blinkWindowAt(t).nextIn - 0.12, 10)
+  })
+
+  it('demande le plein regime pendant un clignement et juste avant', () => {
+    const e = new BotEngine(100, 'idle')
+    const debut = 10 + blinkWindowAt(10).nextIn
+    expect(e.activity(debut + 0.05).full).toBe(true)
+    // pre-roll : 0,05 s avant l'ouverture de la fenetre, on est deja en plein
+    expect(e.activity(debut - 0.05).full).toBe(true)
+    expect(e.activity(debut - 0.05).wakeIn).toBe(0)
+    // mais pas une demi-seconde avant
+    expect(e.activity(debut - 0.5).full).toBe(false)
+  })
+
+  it('demande le plein regime pendant le fondu d un changement d etat vers le repos', () => {
+    const e = new BotEngine(100, 'egg')
+    const t = calme(10)
+    e.setState('idle', t)
+    expect(e.activity(t + 0.1).full).toBe(true)
+    // le fondu fini et le calendrier calme, le regime retombe
+    expect(e.activity(calme(t + 1)).full).toBe(false)
+  })
+
+  it('demande le plein regime pendant les morphs d expression, de forme et de regard', () => {
+    const t = calme(10)
+
+    const visage = new BotEngine(100, 'idle', null, EXPRESSIONS[0]!)
+    visage.setExpression(EXPRESSIONS[1]!, t)
+    expect(visage.activity(t + 0.1).full).toBe(true)
+    expect(visage.activity(calme(t + BotEngine.SHAPE_MORPH + 0.1)).full).toBe(false)
+
+    const corps = new BotEngine(100, 'idle', SHAPE_BY_ID.get('cercle')!.radii)
+    corps.setShape(SHAPE_BY_ID.get('capsule')!.radii, t)
+    expect(corps.activity(t + 0.1).full).toBe(true)
+    expect(corps.activity(calme(t + BotEngine.SHAPE_MORPH + 0.1)).full).toBe(false)
+
+    const regard = new BotEngine(100, 'idle')
+    regard.setLook({ yaw: 20, pitch: 0, mix: 1, spin: 0, wander: 0 }, t)
+    expect(regard.activity(t + 0.1).full).toBe(true)
+    expect(regard.activity(calme(t + BotEngine.LOOK_MORPH + 0.1)).full).toBe(false)
+  })
+
+  it('ignore une cible de regard qui ne commande rien', () => {
+    const e = new BotEngine(100, 'idle')
+    const t = calme(10)
+    e.setLook({ yaw: 0, pitch: 0, mix: 0, spin: 0, wander: 1 }, t)
+    expect(e.activity(t + 0.1).full).toBe(false)
+  })
+
+  it('demande le plein regime en permanence hors etat de repos', () => {
+    // la pose d'un tel etat EST son animation : pas de regime lent possible,
+    // meme longtemps apres le fondu d'entree
+    for (const id of ['thinking', 'orbit', 'wide'] as const) {
+      const e = new BotEngine(100, id)
+      expect(e.activity(calme(30)), id).toEqual({ full: true, wakeIn: 0 })
+    }
+  })
+
+  it('rend un reveil infini quand plus aucun clignement n est prevu', () => {
+    const e = new BotEngine(100, 'idle')
+    expect(e.activity(90000)).toEqual({ full: false, wakeIn: Infinity })
+  })
+
+  it('ne touche a rien : echantillonner apres activity donne la meme image', () => {
+    const lu = new BotEngine(100, 'idle')
+    const nu = new BotEngine(100, 'idle')
+    lu.setState('egg', 1)
+    nu.setState('egg', 1)
+    for (const t of [0.5, 1.05, 1.3, 4, 40]) lu.activity(t)
+    expect(lu.sample(1.3).bodyPath).toBe(nu.sample(1.3).bodyPath)
+    expect(lu.sample(4).eyes).toEqual(nu.sample(4).eyes)
   })
 })

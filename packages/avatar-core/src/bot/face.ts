@@ -111,11 +111,19 @@ export interface Liveliness {
 }
 
 const BLINK_RNG = createRng(0x5eed)
-/** Calendrier de clignements pre-tire : deterministe et sans etat. */
+/**
+ * Calendrier de clignements pre-tire : deterministe et sans etat.
+ *
+ * L'horizon couvre une journee entiere, pas un quart d'heure : un avatar monte
+ * en permanence (barre laterale, liste de conversations) depasserait sinon la
+ * fin de la table et ne clignerait plus jamais. La suite tiree ne change pas —
+ * meme graine, meme ordre — donc toutes les dates deja couvertes gardent
+ * exactement les memes clignements, on ne fait que prolonger la table.
+ */
 const BLINKS: number[] = (() => {
   const out: number[] = []
   let t = 1.4
-  while (t < 900) {
+  while (t < 86400) {
     out.push(t)
     // 1.9 a 4.6 s entre deux clignements, plus un double clignement parfois
     t += 1.9 + BLINK_RNG() * 2.7
@@ -128,7 +136,28 @@ const BLINKS: number[] = (() => {
 })()
 
 /** Mesure : 1 a 2 frames a 10 fps. */
-const BLINK_DUR = 0.18
+export const BLINK_DUR = 0.18
+
+/**
+ * Ou en est le calendrier des clignements a l'instant `t` : dedans ou dehors,
+ * et dans combien de temps le prochain.
+ *
+ * C'est la lecture du MEME calendrier que `blinkLid` peint, exposee pour ceux
+ * qui pilotent la cadence d'affichage : sans elle, ils ne peuvent apprendre
+ * qu'un clignement a commence qu'en echantillonnant — trop tard, la fermeture
+ * ne dure que 0,18 s. `nextIn` vaut `Infinity` au-dela de la table.
+ */
+export function blinkWindowAt(t: number): { closing: boolean; nextIn: number } {
+  for (let i = 0; i < BLINKS.length; i++) {
+    const start = BLINKS[i]!
+    if (t < start) return { closing: false, nextIn: start - t }
+    if (t <= start + BLINK_DUR) {
+      const next = BLINKS[i + 1]
+      return { closing: true, nextIn: next === undefined ? Infinity : next - t }
+    }
+  }
+  return { closing: false, nextIn: Infinity }
+}
 
 function blinkLid(t: number): number {
   for (let i = 0; i < BLINKS.length; i++) {
