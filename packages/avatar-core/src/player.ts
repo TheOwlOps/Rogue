@@ -100,6 +100,51 @@ export interface AvatarHandle {
 
 let uidCounter = 0
 
+/* ------------------------------------------------------- shared ticker */
+/**
+ * One rAF loop drives every live player.
+ *
+ * Each avatar used to run its own loop, so a page (or a chat roster) with N
+ * avatars paid N callbacks per frame — all waking even when most of them sit
+ * on a static rest pose. A single module-level ticker fans each frame out to
+ * the registered players instead; it starts with the first registration and
+ * stops as soon as the last player is destroyed. Each player still keeps its
+ * own bounded-delta clock — sharing the loop shares no timing state.
+ */
+type TickFn = (ms: number) => void
+const tickTargets = new Set<TickFn>()
+let tickerRaf = 0
+let tickerRunning = false
+
+function tickerLoop(ms: number) {
+  if (tickTargets.size === 0) {
+    tickerRunning = false
+    tickerRaf = 0
+    return
+  }
+  // Re-arm first, like the per-player loop did: a player destroyed from
+  // inside its own step then simply misses the next fan-out.
+  tickerRaf = requestAnimationFrame(tickerLoop)
+  for (const step of [...tickTargets]) step(ms)
+}
+
+function startTicker(step: TickFn) {
+  tickTargets.add(step)
+  if (!tickerRunning) {
+    tickerRunning = true
+    tickerRaf = requestAnimationFrame(tickerLoop)
+  }
+}
+
+function stopTicker(step: TickFn) {
+  tickTargets.delete(step)
+  if (tickTargets.size === 0 && tickerRunning) {
+    cancelAnimationFrame(tickerRaf)
+    tickerRunning = false
+    tickerRaf = 0
+  }
+}
+
 export function createAvatar(el: HTMLElement, opts: AvatarOptions = {}): AvatarHandle {
   const uid = `rogue-avatar-${++uidCounter}`
   const paper = opts.paper ?? '#f9f9f9'
@@ -124,8 +169,16 @@ export function createAvatar(el: HTMLElement, opts: AvatarOptions = {}): AvatarH
   }
   const svg = el.firstElementChild as SVGSVGElement
 
+  /**
+   * The last markup actually written. Sampling produces a fresh string every
+   * call, but at low sampling rates (and on frozen frames re-drawn by setters)
+   * consecutive frames are often identical — re-assigning `innerHTML` would
+   * tear down and rebuild the whole SVG subtree for nothing, so the write
+   * only happens when the markup really changed.
+   */
+  let lastMarkup: string | null = null
   const draw = (t: number) => {
-    svg.innerHTML = renderFrame(engine.sample(t), {
+    const markup = renderFrame(engine.sample(t), {
       ink,
       paper,
       uid,
@@ -133,12 +186,27 @@ export function createAvatar(el: HTMLElement, opts: AvatarOptions = {}): AvatarH
       // Glasses live only on a rest face; the player knows the state.
       eyesVisible: STATE_BY_ID.get(engine.state)?.baseFace === true
     })
+    if (markup === lastMarkup) return
+    lastMarkup = markup
+    svg.innerHTML = markup
   }
 
   /* ------------------------------------------------------------ playback */
   let clock = 0
-  let raf = 0
   let last = 0
+  /**
+   * Adaptive sampling: the engine interpolates everything correctly, but only
+   * for whoever samples it often enough — a blink lasts 0.18 s. So the draw
+   * rate follows `engine.activity()`: every frame while anything is morphing,
+   * blinking or animating, ~12 fps on a settled rest pose (the pose still
+   * drifts and breathes, just slowly), waking early for the next blink.
+   * Reduced motion opts out of the fast regime entirely: a fixed 250 ms
+   * cadence, whatever the engine is doing.
+   */
+  let nextSampleAt = 0
+  const reducedMotion =
+    typeof matchMedia === 'function' &&
+    matchMedia('(prefers-reduced-motion: reduce)').matches
   let blocks: Block[] | null = null
   let blockIndex = 0
   let blockStart = 0
@@ -160,7 +228,6 @@ export function createAvatar(el: HTMLElement, opts: AvatarOptions = {}): AvatarH
   }
 
   function tick(ms: number) {
-    raf = requestAnimationFrame(tick)
     // Bounded-delta scene clock: a hidden tab resumes without a time jump.
     const dt = last ? Math.min((ms - last) / 1000, 0.064) : 0
     last = ms
@@ -172,8 +239,18 @@ export function createAvatar(el: HTMLElement, opts: AvatarOptions = {}): AvatarH
         elapsedInBlock = clock - blockStart
       }
     }
+    // The gaze aims every tick, whatever the draw cadence: pointer tracking
+    // must not inherit the rest pose's slow rate, or the head would lag
+    // behind the cursor in visible steps.
     if (following) aim()
+    if (clock < nextSampleAt) return
     draw(clock)
+    if (reducedMotion) {
+      nextSampleAt = clock + 0.25
+    } else {
+      const act = engine.activity(clock)
+      nextSampleAt = clock + (act.full ? 0 : Math.min(act.wakeIn, 1 / 12))
+    }
   }
 
   /* ------------------------------------------------------- pointer follow */
@@ -219,7 +296,7 @@ export function createAvatar(el: HTMLElement, opts: AvatarOptions = {}): AvatarH
   if (frozen) {
     draw(opts.frozenAt as number)
   } else {
-    raf = requestAnimationFrame(tick)
+    startTicker(tick)
   }
   const redrawFrozen = () => {
     if (frozen) draw(opts.frozenAt as number)
@@ -299,7 +376,7 @@ export function createAvatar(el: HTMLElement, opts: AvatarOptions = {}): AvatarH
     },
     destroy() {
       handle.stopFollowPointer()
-      cancelAnimationFrame(raf)
+      stopTicker(tick)
       el.innerHTML = ''
     }
   }
