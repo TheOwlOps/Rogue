@@ -1,180 +1,138 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { COLOR_BY_ID, DEFAULT_COLOR, DEFAULT_SHAPE, SHAPE_BY_ID } from '@/bot/skins'
-import { DEFAULT_EXPRESSION, EXPRESSION_BY_ID } from '@/bot/expressions'
-import type { Block } from '@/bot/cycles'
-import type { StateId } from '@/bot/states'
-import { accessoryOrNull } from '@/ui/accessories'
-import TheOwlOpsBot from '@/components/TheOwlOpsBot.vue'
+import {
+  CHARACTERS,
+  createCharacterAvatar,
+  type CharacterAvatarHandle,
+  type MotionId
+} from '@theowlops/rogue-avatar-core'
 
 /**
- * The Stage: one avatar, fullscreen, alive.
- *
- * The studio is for building a look; this page is for LIVING with it. The
- * avatar drifts through calm states on its own, watches the visitor's
- * cursor while it rests (the studio component's follow), and celebrates
- * when poked. The look comes from the same `#avatar=` share link the
- * studio writes — shape, colour, face, accessory — so the link a visitor
- * copies in the Customizer opens THEIR bot here. `bg=light` flips the
- * stage to paper; anything else is the dark stage.
- *
- * No bounce, no hop — not in the ambient rotation, not in the poke
- * reactions. Those two never run unattended in this product, and a poke
- * is a celebration, not a trampoline.
+ * The Stage, character edition: one Rogue character, fullscreen, alive.
+ * It drifts through calm motions on its own, leans toward the visitor's
+ * cursor, and celebrates when poked. The character comes from the same
+ * `#c=` share link the studio writes, so a copied link opens YOUR
+ * character here. `bg=light` flips the stage to paper.
  */
 
-function readStageHash() {
+function readHash() {
   const params = new URLSearchParams(location.hash.slice(1))
-  const parts = (params.get('avatar') ?? '').split('.')
-  const valid =
-    (parts.length === 3 || parts.length === 4) &&
-    SHAPE_BY_ID.has(parts[0]!) &&
-    COLOR_BY_ID.has(parts[1]!) &&
-    EXPRESSION_BY_ID.has(parts[2]!) &&
-    (parts.length === 3 || accessoryOrNull(parts[3]!) !== null)
+  const c = params.get('c')
   return {
-    shape: valid ? parts[0]! : DEFAULT_SHAPE,
-    color: valid ? parts[1]! : DEFAULT_COLOR,
-    expression: valid ? parts[2]! : DEFAULT_EXPRESSION,
-    accessory: valid && parts.length === 4 ? parts[3]! : 'none',
-    dark: params.get('bg') !== 'light',
-    described: valid
+    character: CHARACTERS.some((x) => x.id === c) ? c! : 'thach-sao-dao',
+    dark: params.get('bg') !== 'light'
   }
 }
 
-const cfg = readStageHash()
+const cfg = readHash()
+const character = ref(cfg.character)
 const dark = ref(cfg.dark)
 const paper = computed(() => (dark.value ? '#0b0b10' : '#f9f9f9'))
+const host = ref<HTMLElement | null>(null)
+const lean = ref('translate(0px, 0px) rotate(0deg)')
 
-/** Calm states the stage drifts through; idle dominates, as it should. */
-const ROTATION: StateId[] = ['idle', 'wave', 'idle', 'heart', 'idle', 'sonar', 'idle', 'halo']
-/** Poke reactions: user-triggered one-shots, then back to the rotation. */
-const POKES: StateId[] = ['burst', 'sparkle', 'laugh', 'dance', 'fireworks']
+const ROTATION: MotionId[] = ['idle', 'sway', 'idle', 'wave', 'idle', 'love', 'idle', 'peek']
+let avatar: CharacterAvatarHandle | null = null
+let rotationTimer = 0
+let pokeTimer = 0
+let raf = 0
+let targetX = 0
+let targetY = 0
+let curX = 0
+let curY = 0
+let step = 0
 
-const state = ref<StateId>('idle')
-const block = ref(0)
-const elapsed = ref(0)
-const playing = ref(true)
-/** One long block: the stage drives states itself, the montage stays out. */
-const cycle: Block[] = [{ state: 'idle', duration: 3600 }]
-
-const size = ref(480)
-function fit() {
-  size.value = Math.max(240, Math.floor(Math.min(window.innerWidth, window.innerHeight) * 0.78))
+function currentName() {
+  return CHARACTERS.find((c) => c.id === character.value)?.name ?? 'Rogue'
 }
 
-let rotationStep = 0
-let rotateTimer = 0
-let pokeTimer = 0
-let poking = false
-
-function rotate() {
-  if (!poking) {
-    rotationStep = (rotationStep + 1) % ROTATION.length
-    state.value = ROTATION[rotationStep]!
-  }
-  rotateTimer = window.setTimeout(rotate, 7000)
+function drift() {
+  avatar?.setMotion(ROTATION[step % ROTATION.length]!)
+  step++
+  rotationTimer = window.setTimeout(drift, 4200)
 }
 
 function poke() {
-  poking = true
-  state.value = POKES[Math.floor(Math.random() * POKES.length)]!
-  clearTimeout(pokeTimer)
-  pokeTimer = window.setTimeout(() => {
-    poking = false
-    state.value = ROTATION[rotationStep]!
-  }, 1700)
+  window.clearTimeout(rotationTimer)
+  window.clearTimeout(pokeTimer)
+  avatar?.setMotion('celebrate')
+  pokeTimer = window.setTimeout(drift, 2600)
 }
 
-const hintVisible = ref(true)
-let hintTimer = 0
+function nextCharacter(dir: 1 | -1) {
+  const i = CHARACTERS.findIndex((c) => c.id === character.value)
+  const next = CHARACTERS[(i + dir + CHARACTERS.length) % CHARACTERS.length]!
+  character.value = next.id
+  avatar?.setCharacter(next.id)
+  history.replaceState(null, '', `#c=${next.id}${dark.value ? '' : '&bg=light'}`)
+  poke()
+}
 
-const studioHref = computed(
-  () =>
-    `index.html#avatar=${cfg.shape}.${cfg.color}.${cfg.expression}.${cfg.accessory}`
-)
+function onPointer(e: PointerEvent) {
+  targetX = (e.clientX / window.innerWidth - 0.5) * 44
+  targetY = (e.clientY / window.innerHeight - 0.5) * 26
+}
 
-function toggleBg() {
-  dark.value = !dark.value
-  const params = new URLSearchParams(location.hash.slice(1))
-  params.set('bg', dark.value ? 'dark' : 'light')
-  history.replaceState(null, '', `#${params.toString()}`)
+function leanLoop() {
+  curX += (targetX - curX) * 0.045
+  curY += (targetY - curY) * 0.045
+  lean.value = `translate(${curX.toFixed(1)}px, ${curY.toFixed(1)}px) rotate(${(curX * 0.14).toFixed(2)}deg)`
+  raf = requestAnimationFrame(leanLoop)
 }
 
 onMounted(() => {
-  fit()
-  window.addEventListener('resize', fit)
-  rotateTimer = window.setTimeout(rotate, 7000)
-  hintTimer = window.setTimeout(() => (hintVisible.value = false), 7000)
+  if (host.value) {
+    avatar = createCharacterAvatar(host.value, {
+      character: character.value,
+      motion: 'idle',
+      size: Math.min(520, Math.floor(Math.min(window.innerWidth, window.innerHeight) * 0.72))
+    })
+  }
+  drift()
+  leanLoop()
+  window.addEventListener('pointermove', onPointer)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', fit)
-  clearTimeout(rotateTimer)
-  clearTimeout(pokeTimer)
-  clearTimeout(hintTimer)
+  avatar?.destroy()
+  window.clearTimeout(rotationTimer)
+  window.clearTimeout(pokeTimer)
+  cancelAnimationFrame(raf)
+  window.removeEventListener('pointermove', onPointer)
 })
 </script>
 
 <template>
-  <main
-    class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden transition-colors duration-500"
-    :style="{
-      background: dark
-        ? 'radial-gradient(60% 50% at 50% 42%, #1a1a26 0%, #0b0b10 70%)'
-        : 'radial-gradient(60% 50% at 50% 42%, #ffffff 0%, #f1f1ee 70%)'
-    }"
+  <div
+    class="flex min-h-screen flex-col text-[var(--ink)] transition-colors duration-700"
+    :style="{ background: paper }"
+    @click="poke"
   >
-    <a
-      :href="studioHref"
-      class="absolute left-5 top-5 text-sm underline-offset-4 transition hover:underline"
-      :style="{ color: dark ? '#9d9dab' : '#6d6d66' }"
-    >
-      ← Make yours in the studio
-    </a>
-    <button
-      type="button"
-      class="absolute right-5 top-5 cursor-pointer rounded-full border px-3 py-1.5 text-sm transition"
-      :style="{
-        color: dark ? '#c9c9d4' : '#44443e',
-        borderColor: dark ? '#33333f' : '#d8d8d2'
-      }"
-      @click="toggleBg"
-    >
-      {{ dark ? '☀ Light stage' : '☾ Dark stage' }}
-    </button>
+    <div class="flex items-baseline justify-between px-4 py-4" @click.stop>
+      <div class="flex gap-4 text-sm">
+        <a href="index.html" class="underline-offset-2 hover:underline" :class="dark ? 'text-white/60' : 'text-[var(--muted)]'">← Studio</a>
+        <a href="characters.html" class="underline-offset-2 hover:underline" :class="dark ? 'text-white/60' : 'text-[var(--muted)]'">Characters</a>
+        <a href="party.html" class="underline-offset-2 hover:underline" :class="dark ? 'text-white/60' : 'text-[var(--muted)]'">Party</a>
+      </div>
+      <span class="text-xs tracking-wide" :class="dark ? 'text-white/50' : 'text-[var(--muted)]'">ROGUE · STAGE</span>
+    </div>
 
-    <button
-      type="button"
-      class="cursor-pointer"
-      aria-label="Poke the avatar"
-      @click="poke"
-    >
-      <TheOwlOpsBot
-        v-model:state="state"
-        v-model:block="block"
-        v-model:elapsed="elapsed"
-        v-model:playing="playing"
-        :cycle="cycle"
-        :size="size"
-        :shape="cfg.shape"
-        :color="cfg.color"
-        :expression="cfg.expression"
-        :accessory="cfg.accessory"
-        :paper="paper"
-        follow
-      />
-    </button>
+    <div class="flex flex-1 items-center justify-center">
+      <div :style="{ transform: lean }" class="will-change-transform">
+        <div ref="host"></div>
+      </div>
+    </div>
 
-    <p
-      class="pointer-events-none absolute bottom-8 px-6 text-center text-sm transition-opacity duration-1000"
-      :style="{ color: dark ? '#8a8a99' : '#7a7a72', opacity: hintVisible ? 1 : 0 }"
-    >
-      Move your cursor — it watches you. Click it — it celebrates.
-      <span v-if="!cfg.described">
-        This is a demo bot; <a :href="studioHref" class="underline underline-offset-2">bring yours</a>
-        with a studio share link.
-      </span>
-    </p>
-  </main>
+    <div class="pb-8 text-center" @click.stop>
+      <p class="text-xl font-bold" :class="dark ? 'text-white' : ''">{{ currentName() }}</p>
+      <p class="mt-1 text-sm" :class="dark ? 'text-white/60' : 'text-[var(--muted)]'">
+        Chạm vào nó để ăn mừng · nó nghiêng theo con trỏ của anh
+      </p>
+      <div class="mt-4 flex justify-center gap-2">
+        <button type="button" class="cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition hover:opacity-80" :class="dark ? 'border-white/25 text-white' : 'border-[var(--line)] bg-white'" @click="nextCharacter(-1)">← Con trước</button>
+        <button type="button" class="cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition hover:opacity-80" :class="dark ? 'border-white/25 text-white' : 'border-[var(--line)] bg-white'" @click="dark = !dark">{{ dark ? '☀️ Nền sáng' : '🌙 Nền tối' }}</button>
+        <button type="button" class="cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition hover:opacity-80" :class="dark ? 'border-white/25 text-white' : 'border-[var(--line)] bg-white'" @click="nextCharacter(1)">Con tiếp →</button>
+      </div>
+    </div>
+  </div>
 </template>

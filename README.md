@@ -32,7 +32,8 @@ In the first minute you can:
 - 🖼️ **See everything at once** — [the state board](https://theowlops.github.io/Rogue/#planche) with all 66 states side by side
 - 🎎 **Meet the [character cast](https://theowlops.github.io/Rogue/characters.html)** — 30 hand-drawn characters (24 daruma plus Thạch Sao, Bé Cụt, Thạch Jelly, Nấm Lùn and Bánh Bao) sharing 15 smooth motions: dance, jump with squash-and-stretch landings, spin, sleep, celebrate… every open-eyed face blinks on its own calendar
 - 🎉 **Crash the [Avatar Party](https://theowlops.github.io/Rogue/party.html)** — a dance floor of up to 30 characters, each with its own groove; click one to make it celebrate, conduct the whole floor with Dance / Chill / Celebrate
-- 🎭 **Put yours on the [Stage](https://theowlops.github.io/Rogue/stage.html)** — one avatar, fullscreen, alive as a living wallpaper: it watches your cursor, drifts through calm animations and celebrates when you poke it. Your studio share link + `stage.html` puts YOUR bot up there
+- 🎭 **Put yours on the [Stage](https://theowlops.github.io/Rogue/stage.html)** — one character, fullscreen, alive as a living wallpaper: it leans toward your cursor, drifts through calm motions and celebrates when you poke it. The studio share link (`#c=daruma-do`) opens YOUR character there
+- 💬 **Chat with one** — the [chat demo](https://theowlops.github.io/Rogue/chat.html) runs a character through listening → thinking → working → typing → celebrating as it answers
 
 ## What makes it tick
 
