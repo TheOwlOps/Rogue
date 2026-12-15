@@ -4,9 +4,10 @@
  *
  * Forty-eight hand-drawn SVG characters: a 24-strong daruma family, the
  * specials (Thạch Sao the peach jelly, Bé Cụt the penguin, Thạch Jelly,
- * Nấm Lùn the mushroom, Bánh Bao the steamed bun) and an animal troupe
- * (cat, frog, bear, rabbit, fox, panda, chick, octopus, ghost, robot,
- * owl, pig). Every character is a
+ * Nấm Lùn the mushroom, Bánh Bao the steamed bun) and a daruma-style
+ * animal troupe (cat, frog, bear, rabbit, fox, panda, chick, octopus,
+ * ghost, robot, owl, pig — every one on the daruma body). Every
+ * character is a
  * pure function of (character, motion, time): the same instant in gives
  * the same pixels out, exactly like the engine underneath.
  *
@@ -16,16 +17,16 @@
  */
 import type { ChatPhase } from './chat.js'
 
-export type Species =
-  | 'daruma' | 'peach' | 'penguin' | 'jelly' | 'mushroom' | 'bun'
-  | 'cat' | 'frog' | 'bear' | 'rabbit' | 'fox' | 'panda'
-  | 'chick' | 'octopus' | 'ghost' | 'robot' | 'owl' | 'pig'
+export type Species = 'daruma' | 'peach' | 'penguin' | 'jelly' | 'mushroom' | 'bun'
 export type FaceKind =
   | 'vui' | 'limdim' | 'nhaymat' | 'ngacnhien' | 'tim' | 'cuoilon'
   | 'ngu' | 'khoc' | 'gian' | 'kinh' | 'meo' | 'an'
 export type AccessoryKind =
   | 'no' | 'hoa' | 'sao' | 'mam' | 'dau' | 'huongduong' | 'mulen'
   | 'giotnuoc' | 'taigau' | 'taimeo' | 'taitho' | 'vuongmien' | 'none'
+  // Daruma-style animal kits: ears, snouts, beaks on the daruma body.
+  | 'meo' | 'ech' | 'gau' | 'tho' | 'cao' | 'truc'
+  | 'ga' | 'tuoc' | 'ma' | 'robot' | 'cu' | 'heo'
 
 export interface CharacterDef {
   id: string
@@ -78,26 +79,26 @@ export const CHARACTERS: readonly CharacterDef[] = [
   { id: 'thach-jelly', name: 'Thạch Jelly', species: 'jelly', color: '#7FE7C4', dark: '#43CDA9', face: 'limdim', accessory: 'sao' },
   { id: 'nam-lun', name: 'Nấm Lùn', species: 'mushroom', color: '#FF5A5F', dark: '#D93A3A', face: 'vui', accessory: 'none' },
   { id: 'banh-bao', name: 'Bánh Bao', species: 'bun', color: '#FFF8EE', dark: '#E8B06A', face: 'vui', accessory: 'mam' },
-  // The animal troupe — twelve new species…
-  { id: 'meo-cam', name: 'Mèo Cam', species: 'cat', color: '#FFB35C', dark: '#E8892B', face: 'meo', accessory: 'none' },
-  { id: 'ech-xanh', name: 'Ếch Xanh', species: 'frog', color: '#7ED957', dark: '#4CAF50', face: 'cuoilon', accessory: 'mam' },
-  { id: 'gau-nau', name: 'Gấu Nâu', species: 'bear', color: '#B07A4F', dark: '#8A5A3B', face: 'vui', accessory: 'none' },
-  { id: 'tho-trang', name: 'Thỏ Trắng', species: 'rabbit', color: '#FFF6F8', dark: '#F2C6D8', face: 'nhaymat', accessory: 'hoa' },
-  { id: 'cao-cam', name: 'Cáo Cam', species: 'fox', color: '#FF8A3D', dark: '#D96A1E', face: 'vui', accessory: 'none' },
-  { id: 'gau-truc', name: 'Gấu Trúc', species: 'panda', color: '#FFFFFF', dark: '#33333D', face: 'limdim', accessory: 'mam' },
-  { id: 'ga-vang', name: 'Gà Vàng', species: 'chick', color: '#FFE066', dark: '#F2B705', face: 'ngacnhien', accessory: 'none' },
-  { id: 'bach-tuoc-tim', name: 'Bạch Tuộc Tím', species: 'octopus', color: '#C39BFF', dark: '#9B6FE8', face: 'vui', accessory: 'sao' },
-  { id: 'ma-trang', name: 'Ma Trắng', species: 'ghost', color: '#F4F6FF', dark: '#C9D4F2', face: 'ngacnhien', accessory: 'none' },
-  { id: 'ro-bot-xanh', name: 'Rô-bốt Xanh', species: 'robot', color: '#BFE3F2', dark: '#5AA9C9', face: 'kinh', accessory: 'none' },
-  { id: 'cu-nau', name: 'Cú Nâu', species: 'owl', color: '#A9744F', dark: '#7E5233', face: 'vui', accessory: 'none' },
-  { id: 'heo-hong', name: 'Heo Hồng', species: 'pig', color: '#FFC2D4', dark: '#F29BBB', face: 'tim', accessory: 'no' },
+  // The daruma-style animal troupe — twelve kits on the daruma body…
+  { id: 'meo-cam', name: 'Mèo Cam', species: 'daruma', color: '#FFB35C', dark: '#E8892B', face: 'meo', accessory: 'meo' },
+  { id: 'ech-xanh', name: 'Ếch Xanh', species: 'daruma', color: '#7ED957', dark: '#4CAF50', face: 'cuoilon', accessory: 'ech' },
+  { id: 'gau-nau', name: 'Gấu Nâu', species: 'daruma', color: '#B07A4F', dark: '#8A5A3B', face: 'vui', accessory: 'gau' },
+  { id: 'tho-trang', name: 'Thỏ Trắng', species: 'daruma', color: '#FFF6F8', dark: '#F2C6D8', face: 'nhaymat', accessory: 'tho' },
+  { id: 'cao-cam', name: 'Cáo Cam', species: 'daruma', color: '#FF8A3D', dark: '#D96A1E', face: 'vui', accessory: 'cao' },
+  { id: 'gau-truc', name: 'Gấu Trúc', species: 'daruma', color: '#FFFFFF', dark: '#33333D', face: 'vui', accessory: 'truc' },
+  { id: 'ga-vang', name: 'Gà Vàng', species: 'daruma', color: '#FFE066', dark: '#F2B705', face: 'ngacnhien', accessory: 'ga' },
+  { id: 'bach-tuoc-tim', name: 'Bạch Tuộc Tím', species: 'daruma', color: '#C39BFF', dark: '#9B6FE8', face: 'vui', accessory: 'tuoc' },
+  { id: 'ma-trang', name: 'Ma Trắng', species: 'daruma', color: '#F4F6FF', dark: '#C9D4F2', face: 'ngacnhien', accessory: 'ma' },
+  { id: 'ro-bot-xanh', name: 'Rô-bốt Xanh', species: 'daruma', color: '#BFE3F2', dark: '#5AA9C9', face: 'kinh', accessory: 'robot' },
+  { id: 'cu-nau', name: 'Cú Nâu', species: 'daruma', color: '#A9744F', dark: '#7E5233', face: 'vui', accessory: 'cu' },
+  { id: 'heo-hong', name: 'Heo Hồng', species: 'daruma', color: '#FFC2D4', dark: '#F29BBB', face: 'tim', accessory: 'heo' },
   // …and six of them in a second colourway.
-  { id: 'meo-den', name: 'Mèo Đen', species: 'cat', color: '#4A4A58', dark: '#33333D', face: 'limdim', accessory: 'sao' },
-  { id: 'ech-bac-ha', name: 'Ếch Bạc Hà', species: 'frog', color: '#8FE3C0', dark: '#35C69E', face: 'ngu', accessory: 'hoa' },
-  { id: 'tho-tim', name: 'Thỏ Tím', species: 'rabbit', color: '#E4D7FF', dark: '#B79CFF', face: 'tim', accessory: 'no' },
-  { id: 'cao-xam', name: 'Cáo Xám', species: 'fox', color: '#B9C4CE', dark: '#7C8794', face: 'nhaymat', accessory: 'giotnuoc' },
-  { id: 'ga-hong', name: 'Gà Hồng', species: 'chick', color: '#FFD1DC', dark: '#FF8FA3', face: 'cuoilon', accessory: 'dau' },
-  { id: 'bach-tuoc-hong', name: 'Bạch Tuộc Hồng', species: 'octopus', color: '#FFB3C7', dark: '#FF7FA5', face: 'nhaymat', accessory: 'hoa' }
+  { id: 'meo-den', name: 'Mèo Đen', species: 'daruma', color: '#4A4A58', dark: '#33333D', face: 'limdim', accessory: 'meo' },
+  { id: 'ech-bac-ha', name: 'Ếch Bạc Hà', species: 'daruma', color: '#8FE3C0', dark: '#35C69E', face: 'ngu', accessory: 'ech' },
+  { id: 'tho-tim', name: 'Thỏ Tím', species: 'daruma', color: '#E4D7FF', dark: '#B79CFF', face: 'tim', accessory: 'tho' },
+  { id: 'cao-xam', name: 'Cáo Xám', species: 'daruma', color: '#B9C4CE', dark: '#7C8794', face: 'nhaymat', accessory: 'cao' },
+  { id: 'ga-hong', name: 'Gà Hồng', species: 'daruma', color: '#FFD1DC', dark: '#FF8FA3', face: 'cuoilon', accessory: 'ga' },
+  { id: 'bach-tuoc-hong', name: 'Bạch Tuộc Hồng', species: 'daruma', color: '#FFB3C7', dark: '#FF7FA5', face: 'nhaymat', accessory: 'tuoc' }
 ]
 
 export const CHARACTER_BY_ID: ReadonlyMap<string, CharacterDef> = new Map(
@@ -351,7 +352,7 @@ function faceMarkup(kind: FaceKind, blink: number): string {
   }
 }
 
-function accessoryMarkup(kind: AccessoryKind, dark: string): string {
+function accessoryMarkup(kind: AccessoryKind, dark: string, color: string): string {
   switch (kind) {
     case 'none': return ''
     case 'no':
@@ -408,12 +409,75 @@ function accessoryMarkup(kind: AccessoryKind, dark: string): string {
     case 'vuongmien':
       return '<path d="M392 268 L392 168 L462 232 L512 140 L562 232 L632 168 L632 268 Z" fill="#FFD23F" stroke="#F2B705" stroke-width="16" stroke-linejoin="round"/>' +
         '<circle cx="512" cy="238" r="18" fill="#FF6B8A"/>'
+    case 'meo':
+      return `<path d="M292 330 L262 156 L434 250 Z" fill="${color}"/><path d="M732 330 L762 156 L590 250 Z" fill="${color}"/>` +
+        '<path d="M308 292 L296 208 L384 254 Z" fill="#FFB3C7"/><path d="M716 292 L728 208 L640 254 Z" fill="#FFB3C7"/>' +
+        `<path d="M386 262 Q512 228 638 262 M414 308 Q512 282 610 308" fill="none" stroke="${dark}" stroke-width="24" stroke-linecap="round" opacity="0.6"/>` +
+        `<path d="M212 576 L336 602 M226 648 L338 628 M812 576 L688 602 M798 648 L686 628" stroke="${INK}" stroke-width="15" stroke-linecap="round" opacity="0.5"/>`
+    case 'ech':
+      return `<circle cx="330" cy="246" r="64" fill="${color}"/><circle cx="694" cy="246" r="64" fill="${color}"/>` +
+        '<circle cx="330" cy="246" r="34" fill="#FFFFFF"/><circle cx="694" cy="246" r="34" fill="#FFFFFF"/>' +
+        `<circle cx="330" cy="246" r="17" fill="${INK}"/><circle cx="694" cy="246" r="17" fill="${INK}"/>` +
+        '<circle cx="337" cy="239" r="6" fill="#FFFFFF"/><circle cx="701" cy="239" r="6" fill="#FFFFFF"/>'
+    case 'gau':
+      return `<circle cx="300" cy="258" r="84" fill="${color}"/><circle cx="724" cy="258" r="84" fill="${color}"/>` +
+        '<circle cx="300" cy="258" r="44" fill="#E8C39A"/><circle cx="724" cy="258" r="44" fill="#E8C39A"/>' +
+        '<ellipse cx="512" cy="622" rx="124" ry="88" fill="#F3DFC2"/>' +
+        `<ellipse cx="512" cy="588" rx="34" ry="24" fill="${INK}"/>` +
+        `<path d="M512 612 Q512 644 478 650 M512 612 Q512 644 546 650" fill="none" stroke="${INK}" stroke-width="18" stroke-linecap="round"/>`
+    case 'tho':
+      return `<ellipse cx="388" cy="152" rx="58" ry="146" fill="${color}" transform="rotate(-13 388 152)"/>` +
+        `<ellipse cx="636" cy="152" rx="58" ry="146" fill="${color}" transform="rotate(13 636 152)"/>` +
+        '<ellipse cx="388" cy="170" rx="29" ry="100" fill="#FFB3C7" transform="rotate(-13 388 170)"/>' +
+        '<ellipse cx="636" cy="170" rx="29" ry="100" fill="#FFB3C7" transform="rotate(13 636 170)"/>' +
+        '<rect x="487" y="634" width="50" height="54" rx="13" fill="#FFFFFF" stroke="#E8CBD8" stroke-width="8"/>' +
+        '<path d="M512 638 L512 684" stroke="#E8CBD8" stroke-width="8"/>'
+    case 'cao':
+      return `<path d="M288 338 L254 142 L450 246 Z" fill="${color}"/><path d="M736 338 L770 142 L574 246 Z" fill="${color}"/>` +
+        `<path d="M306 292 L292 198 L398 250 Z" fill="${dark}"/><path d="M718 292 L732 198 L626 250 Z" fill="${dark}"/>` +
+        '<path d="M330 556 Q420 716 512 722 Q604 716 694 556 Q640 700 512 706 Q384 700 330 556 Z" fill="#FFFFFF"/>' +
+        `<ellipse cx="512" cy="626" rx="30" ry="21" fill="${INK}"/>` +
+        `<path d="M512 647 Q512 672 484 678 M512 647 Q512 672 540 678" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>`
+    case 'truc':
+      return `<circle cx="296" cy="256" r="88" fill="${dark}"/><circle cx="728" cy="256" r="88" fill="${dark}"/>` +
+        `<ellipse cx="402" cy="512" rx="72" ry="94" fill="${dark}" transform="rotate(-18 402 512)"/>` +
+        `<ellipse cx="622" cy="512" rx="72" ry="94" fill="${dark}" transform="rotate(18 622 512)"/>` +
+        '<circle cx="402" cy="512" r="40" fill="#FFFFFF"/><circle cx="622" cy="512" r="40" fill="#FFFFFF"/>' +
+        `<circle cx="402" cy="516" r="27" fill="${INK}"/><circle cx="622" cy="516" r="27" fill="${INK}"/>` +
+        '<circle cx="412" cy="506" r="9" fill="#FFFFFF"/><circle cx="632" cy="506" r="9" fill="#FFFFFF"/>'
+    case 'ga':
+      return `<path d="M454 212 Q440 140 392 120 M512 200 Q512 128 512 104 M570 212 Q584 140 632 120" fill="none" stroke="${dark}" stroke-width="30" stroke-linecap="round"/>` +
+        '<path d="M512 564 L582 612 Q512 666 442 612 Z" fill="#FF9F2E"/>'
+    case 'tuoc':
+      return `<circle cx="322" cy="348" r="30" fill="${dark}" opacity="0.5"/><circle cx="698" cy="318" r="24" fill="${dark}" opacity="0.5"/><circle cx="742" cy="446" r="32" fill="${dark}" opacity="0.4"/>` +
+        `<path d="M252 852 Q252 764 330 764 Q330 852 408 852 Q408 764 486 764 Q486 852 564 852 Q564 764 642 764 Q642 852 720 852 Q720 764 772 764 L772 852 Q512 912 252 852 Z" fill="${dark}"/>`
+    case 'ma':
+      return '<path d="M268 858 Q268 776 346 776 Q346 858 424 858 Q424 776 502 776 Q502 858 580 858 Q580 776 658 776 Q658 858 756 858 Q512 918 268 858 Z" fill="#FFFFFF" opacity="0.92"/>' +
+        `<path d="M512 196 Q512 150 548 132" fill="none" stroke="${dark}" stroke-width="22" stroke-linecap="round"/>` +
+        '<circle cx="562" cy="128" r="26" fill="#FFD23F"/>'
+    case 'robot':
+      return `<path d="M512 192 L512 116" stroke="${dark}" stroke-width="28" stroke-linecap="round"/>` +
+        '<circle cx="512" cy="94" r="42" fill="#FF6B8A"/>' +
+        `<rect x="146" y="462" width="66" height="156" rx="33" fill="${dark}"/><rect x="812" y="462" width="66" height="156" rx="33" fill="${dark}"/>` +
+        '<rect x="372" y="716" width="280" height="104" rx="52" fill="#FFFFFF" opacity="0.85"/>' +
+        '<circle cx="442" cy="768" r="26" fill="#FF6B8A"/><circle cx="512" cy="768" r="26" fill="#FFD23F"/><circle cx="582" cy="768" r="26" fill="#35C69E"/>'
+    case 'cu':
+      return `<path d="M302 306 L272 172 L406 246 Z" fill="${dark}"/><path d="M722 306 L752 172 L618 246 Z" fill="${dark}"/>` +
+        '<circle cx="402" cy="512" r="102" fill="#FFF6E8"/><circle cx="622" cy="512" r="102" fill="#FFF6E8"/>' +
+        `<circle cx="402" cy="512" r="44" fill="${INK}"/><circle cx="622" cy="512" r="44" fill="${INK}"/>` +
+        '<circle cx="419" cy="495" r="16" fill="#FFFFFF"/><circle cx="639" cy="495" r="16" fill="#FFFFFF"/>' +
+        '<path d="M512 580 L560 622 Q512 668 464 622 Z" fill="#FF9F2E"/>'
+    case 'heo':
+      return `<ellipse cx="314" cy="256" rx="74" ry="52" fill="${dark}" transform="rotate(-34 314 256)"/>` +
+        `<ellipse cx="710" cy="256" rx="74" ry="52" fill="${dark}" transform="rotate(34 710 256)"/>` +
+        '<ellipse cx="512" cy="618" rx="98" ry="70" fill="#FFA8C0"/>' +
+        '<ellipse cx="477" cy="618" rx="17" ry="27" fill="#E56B84"/><ellipse cx="547" cy="618" rx="17" ry="27" fill="#E56B84"/>'
   }
 }
 
 function bodyMarkup(c: CharacterDef, blink: number): string {
   const face = faceMarkup(c.face, blink)
-  const acc = accessoryMarkup(c.accessory, c.dark)
+  const acc = accessoryMarkup(c.accessory, c.dark, c.color)
   switch (c.species) {
     case 'daruma':
       return `<ellipse cx="192" cy="622" rx="62" ry="96" fill="${c.dark}" transform="rotate(20 192 622)"/>` +
@@ -475,130 +539,6 @@ function bodyMarkup(c: CharacterDef, blink: number): string {
         '<rect x="206" y="736" width="612" height="76" rx="38" fill="#F4CE92"/>' +
         `<ellipse cx="202" cy="700" rx="72" ry="44" fill="${c.color}" transform="rotate(-28 202 700)"/>` +
         `<ellipse cx="832" cy="588" rx="72" ry="44" fill="${c.color}" transform="rotate(42 832 588)"/>`
-    case 'cat':
-    case 'frog':
-    case 'bear':
-    case 'rabbit':
-    case 'fox':
-    case 'panda':
-    case 'chick':
-    case 'pig':
-    case 'owl': {
-      const arms =
-        `<ellipse cx="188" cy="616" rx="60" ry="98" fill="${c.dark}" transform="rotate(20 188 616)"/>` +
-        `<ellipse cx="836" cy="616" rx="60" ry="98" fill="${c.dark}" transform="rotate(-20 836 616)"/>`
-      const feet =
-        `<ellipse cx="380" cy="872" rx="98" ry="44" fill="${c.dark}"/><ellipse cx="644" cy="872" rx="98" ry="44" fill="${c.dark}"/>`
-      const body =
-        `<path d="M512 190 C716 190 836 366 836 578 C836 776 700 872 512 872 C324 872 188 776 188 578 C188 366 308 190 512 190 Z" fill="${c.color}"/>` +
-        '<ellipse cx="356" cy="368" rx="92" ry="48" fill="#FFFFFF" opacity="0.32" transform="rotate(-26 356 368)"/>'
-      const belly = '<ellipse cx="512" cy="718" rx="180" ry="122" fill="#FFFFFF" opacity="0.55"/>'
-      switch (c.species) {
-        case 'cat':
-          return `<path d="M828 700 Q962 640 928 480 Q914 410 850 428 Q900 560 792 620 Z" fill="${c.dark}"/>` +
-            `<path d="M286 332 L262 156 L438 248 Z" fill="${c.color}"/><path d="M738 332 L762 156 L586 248 Z" fill="${c.color}"/>` +
-            '<path d="M302 292 L292 206 L384 252 Z" fill="#FFB3C7"/><path d="M722 292 L732 206 L640 252 Z" fill="#FFB3C7"/>' +
-            arms + feet + body + belly +
-            '<path d="M372 250 Q512 214 652 250 M400 300 Q512 272 624 300" fill="none" stroke="' + c.dark + '" stroke-width="26" stroke-linecap="round" opacity="0.65"/>' +
-            face +
-            `<path d="M196 580 L330 606 M210 652 L332 632 M828 580 L694 606 M814 652 L692 632" stroke="${INK}" stroke-width="16" stroke-linecap="round" opacity="0.55"/>` +
-            acc
-        case 'frog':
-          return arms + feet + body +
-            '<ellipse cx="512" cy="716" rx="196" ry="128" fill="#FFF7D6"/>' +
-            '<circle cx="330" cy="252" r="66" fill="' + c.color + '"/><circle cx="694" cy="252" r="66" fill="' + c.color + '"/>' +
-            '<circle cx="330" cy="252" r="34" fill="#FFFFFF"/><circle cx="694" cy="252" r="34" fill="#FFFFFF"/>' +
-            `<circle cx="330" cy="252" r="17" fill="${INK}"/><circle cx="694" cy="252" r="17" fill="${INK}"/>` +
-            face + acc
-        case 'bear':
-          return `<circle cx="302" cy="268" r="88" fill="${c.color}"/><circle cx="722" cy="268" r="88" fill="${c.color}"/>` +
-            '<circle cx="302" cy="268" r="46" fill="#E8C39A"/><circle cx="722" cy="268" r="46" fill="#E8C39A"/>' +
-            arms + feet + body + belly +
-            '<ellipse cx="512" cy="616" rx="130" ry="92" fill="#F3DFC2"/>' +
-            face + acc
-        case 'rabbit':
-          return `<ellipse cx="386" cy="158" rx="60" ry="150" fill="${c.color}" transform="rotate(-13 386 158)"/>` +
-            `<ellipse cx="638" cy="158" rx="60" ry="150" fill="${c.color}" transform="rotate(13 638 158)"/>` +
-            '<ellipse cx="386" cy="176" rx="30" ry="104" fill="#FFB3C7" transform="rotate(-13 386 176)"/>' +
-            '<ellipse cx="638" cy="176" rx="30" ry="104" fill="#FFB3C7" transform="rotate(13 638 176)"/>' +
-            arms + feet + body +
-            '<ellipse cx="512" cy="718" rx="180" ry="122" fill="#FFE9F1"/>' +
-            face +
-            '<rect x="486" y="636" width="52" height="56" rx="14" fill="#FFFFFF" stroke="#E8CBD8" stroke-width="8"/>' +
-            '<path d="M512 640 L512 688" stroke="#E8CBD8" stroke-width="8"/>' +
-            acc
-        case 'fox':
-          return `<path d="M820 760 Q980 700 946 520 Q928 420 836 470 Q884 620 764 680 Z" fill="${c.dark}"/>` +
-            '<path d="M884 540 Q946 520 946 520 Q960 640 868 716 Q908 620 884 540 Z" fill="#FFFFFF"/>' +
-            `<path d="M282 340 L250 140 L452 244 Z" fill="${c.color}"/><path d="M742 340 L774 140 L572 244 Z" fill="${c.color}"/>` +
-            `<path d="M300 292 L286 196 L398 248 Z" fill="${c.dark}"/><path d="M724 292 L738 196 L626 248 Z" fill="${c.dark}"/>` +
-            arms + feet + body +
-            '<path d="M252 560 Q360 760 512 772 Q664 760 772 560 Q700 856 512 856 Q324 856 252 560 Z" fill="#FFFFFF"/>' +
-            face + acc
-        case 'panda':
-          return `<circle cx="298" cy="264" r="92" fill="${c.dark}"/><circle cx="726" cy="264" r="92" fill="${c.dark}"/>` +
-            arms + feet + body +
-            `<ellipse cx="402" cy="512" rx="74" ry="96" fill="${c.dark}" transform="rotate(-18 402 512)"/>` +
-            `<ellipse cx="622" cy="512" rx="74" ry="96" fill="${c.dark}" transform="rotate(18 622 512)"/>` +
-            face + acc
-        case 'chick':
-          return `<ellipse cx="196" cy="612" rx="62" ry="104" fill="${c.dark}" transform="rotate(24 196 612)"/>` +
-            `<ellipse cx="828" cy="612" rx="62" ry="104" fill="${c.dark}" transform="rotate(-24 828 612)"/>` +
-            '<ellipse cx="392" cy="884" rx="92" ry="40" fill="#FF9F2E"/><ellipse cx="632" cy="884" rx="92" ry="40" fill="#FF9F2E"/>' +
-            body + belly +
-            `<path d="M452 204 Q436 132 388 114 M512 192 Q512 118 512 94 M572 204 Q588 132 636 114" fill="none" stroke="${c.dark}" stroke-width="30" stroke-linecap="round"/>` +
-            face +
-            '<path d="M512 566 L580 612 Q512 664 444 612 Z" fill="#FF9F2E"/>' +
-            acc
-        case 'pig':
-          return `<path d="M832 620 Q920 600 896 528 Q880 478 828 500" fill="none" stroke="${c.dark}" stroke-width="30" stroke-linecap="round"/>` +
-            `<ellipse cx="316" cy="262" rx="72" ry="52" fill="${c.dark}" transform="rotate(-34 316 262)"/>` +
-            `<ellipse cx="708" cy="262" rx="72" ry="52" fill="${c.dark}" transform="rotate(34 708 262)"/>` +
-            arms + feet + body + belly +
-            face +
-            '<ellipse cx="512" cy="616" rx="96" ry="68" fill="#FFA8C0"/>' +
-            '<ellipse cx="478" cy="616" rx="17" ry="26" fill="#E56B84"/><ellipse cx="546" cy="616" rx="17" ry="26" fill="#E56B84"/>' +
-            acc
-        case 'owl':
-          return `<path d="M300 300 L268 168 L404 240 Z" fill="${c.dark}"/><path d="M724 300 L756 168 L620 240 Z" fill="${c.dark}"/>` +
-            `<ellipse cx="200" cy="620" rx="62" ry="116" fill="${c.dark}" transform="rotate(22 200 620)"/>` +
-            `<ellipse cx="824" cy="620" rx="62" ry="116" fill="${c.dark}" transform="rotate(-22 824 620)"/>` +
-            '<ellipse cx="420" cy="886" rx="74" ry="36" fill="#FF9F2E"/><ellipse cx="604" cy="886" rx="74" ry="36" fill="#FF9F2E"/>' +
-            body +
-            '<ellipse cx="512" cy="724" rx="188" ry="128" fill="#F3DFC2"/>' +
-            '<path d="M404 700 Q440 736 476 700 Q512 736 548 700 Q584 736 620 700 M440 772 Q476 806 512 772 Q548 806 584 772" fill="none" stroke="' + c.dark + '" stroke-width="18" stroke-linecap="round" opacity="0.6"/>' +
-            '<circle cx="402" cy="512" r="104" fill="#FFF6E8"/><circle cx="622" cy="512" r="104" fill="#FFF6E8"/>' +
-            face +
-            '<path d="M512 580 L558 620 Q512 666 466 620 Z" fill="#FF9F2E"/>' +
-            acc
-      }
-      return ''
-    }
-    case 'octopus':
-      return `<path d="M224 820 Q224 700 300 700 Q300 820 376 820 Q376 700 452 700 Q452 820 528 820 Q528 700 604 700 Q604 820 680 820 Q680 700 756 700 Q756 820 800 820 L800 540 Q800 212 512 212 Q224 212 224 540 Z" fill="${c.color}"/>` +
-        '<ellipse cx="360" cy="392" rx="94" ry="50" fill="#FFFFFF" opacity="0.45" transform="rotate(-26 360 392)"/>' +
-        `<circle cx="330" cy="330" r="30" fill="${c.dark}" opacity="0.55"/><circle cx="690" cy="300" r="24" fill="${c.dark}" opacity="0.55"/><circle cx="736" cy="430" r="34" fill="${c.dark}" opacity="0.45"/>` +
-        `<ellipse cx="206" cy="620" rx="58" ry="92" fill="${c.dark}" transform="rotate(26 206 620)"/>` +
-        `<ellipse cx="828" cy="540" rx="58" ry="92" fill="${c.dark}" transform="rotate(-46 828 540)"/>` +
-        face + acc
-    case 'ghost':
-      return `<ellipse cx="196" cy="596" rx="74" ry="48" fill="${c.color}" transform="rotate(-30 196 596)"/>` +
-        `<ellipse cx="836" cy="500" rx="74" ry="48" fill="${c.color}" transform="rotate(48 836 500)"/>` +
-        `<path d="M240 852 L240 520 Q240 214 512 214 Q784 214 784 520 L784 852 Q712 772 640 852 Q568 928 496 852 Q424 772 352 852 Q288 922 240 852 Z" fill="${c.color}"/>` +
-        '<ellipse cx="368" cy="400" rx="92" ry="50" fill="#FFFFFF" opacity="0.8" transform="rotate(-26 368 400)"/>' +
-        face + acc
-    case 'robot':
-      return `<path d="M512 196 L512 116" stroke="${c.dark}" stroke-width="28" stroke-linecap="round"/>` +
-        '<circle cx="512" cy="96" r="42" fill="#FF6B8A"/>' +
-        `<rect x="150" y="470" width="64" height="150" rx="32" fill="${c.dark}"/><rect x="810" y="470" width="64" height="150" rx="32" fill="${c.dark}"/>` +
-        `<ellipse cx="196" cy="680" rx="54" ry="92" fill="${c.dark}" transform="rotate(18 196 680)"/>` +
-        `<ellipse cx="828" cy="680" rx="54" ry="92" fill="${c.dark}" transform="rotate(-18 828 680)"/>` +
-        `<ellipse cx="388" cy="892" rx="100" ry="42" fill="${c.dark}"/><ellipse cx="636" cy="892" rx="100" ry="42" fill="${c.dark}"/>` +
-        `<rect x="196" y="206" width="632" height="640" rx="240" fill="${c.color}"/>` +
-        '<ellipse cx="360" cy="360" rx="96" ry="50" fill="#FFFFFF" opacity="0.6" transform="rotate(-26 360 360)"/>' +
-        '<rect x="372" y="700" width="280" height="104" rx="52" fill="#FFFFFF" opacity="0.75"/>' +
-        '<circle cx="442" cy="752" r="26" fill="#FF6B8A"/><circle cx="512" cy="752" r="26" fill="#FFD23F"/><circle cx="582" cy="752" r="26" fill="#35C69E"/>' +
-        face + acc
   }
 }
 

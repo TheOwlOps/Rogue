@@ -15,9 +15,9 @@ describe('character roster', () => {
     expect(new Set(CHARACTERS.map((c) => c.id)).size).toBe(48)
   })
 
-  it('keeps 24 daruma plus 24 specials and animals', () => {
-    expect(CHARACTERS.filter((c) => c.species === 'daruma')).toHaveLength(24)
-    expect(CHARACTERS.filter((c) => c.species !== 'daruma')).toHaveLength(24)
+  it('keeps 42 daruma-style characters plus 6 specials', () => {
+    expect(CHARACTERS.filter((c) => c.species === 'daruma')).toHaveLength(42)
+    expect(CHARACTERS.filter((c) => c.species !== 'daruma')).toHaveLength(6)
   })
 
   it('renders every character as labelled SVG', () => {

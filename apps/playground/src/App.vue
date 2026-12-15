@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
       </div>
 
       <p class="mt-6 text-center text-xs leading-relaxed text-[var(--muted)]">
-        24 daruma + dàn đặc biệt + 12 loài thú, tất cả nhảy chung 15 chuyển động.<br />
+        42 daruma (kể cả 12 loài thú kiểu daruma) + 6 con đặc biệt, tất cả nhảy chung 15 chuyển động.<br />
         Powered by <code>@theowlops/rogue-avatar-core</code>.
       </p>
     </div>

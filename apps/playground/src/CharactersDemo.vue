@@ -111,7 +111,7 @@ onBeforeUnmount(teardown)
       </div>
 
       <p class="mt-5 text-center text-xs leading-relaxed text-[var(--muted)]">
-        24 daruma + Thạch Sao, Bé Cụt, Nấm Lùn, Bánh Bao + mèo, ếch, gấu, thỏ, cáo, gấu trúc, gà, bạch tuộc, ma, rô-bốt, cú, heo — một hệ chuyển động cho tất cả.<br />
+        42 daruma (kể cả mèo, ếch, gấu, thỏ, cáo, gấu trúc, gà, bạch tuộc, ma, rô-bốt, cú, heo kiểu daruma) + 6 con đặc biệt — một hệ chuyển động cho tất cả.<br />
         Powered by <code>@theowlops/rogue-avatar-core</code>.
       </p>
     </div>
