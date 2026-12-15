@@ -153,7 +153,7 @@ onBeforeUnmount(() => {
 
       <h1 class="mt-3 text-center text-3xl font-bold">🎎 Rogue Studio</h1>
       <p class="mt-1 text-center text-sm text-[var(--muted)]">
-        Chọn nhân vật, chọn điệu nhảy — 48 con, 15 chuyển động mượt.
+        Chọn nhân vật, chọn điệu nhảy — 30 con, 15 chuyển động mượt.
       </p>
 
       <div class="mt-6 grid gap-6 lg:grid-cols-[380px_1fr]">
@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
       </div>
 
       <p class="mt-6 text-center text-xs leading-relaxed text-[var(--muted)]">
-        42 daruma (kể cả 12 loài thú kiểu daruma) + 6 con đặc biệt, tất cả nhảy chung 15 chuyển động.<br />
+        24 daruma + Thạch Sao, Bé Cụt, Thạch Jelly, Nấm Lùn, Bánh Bao.<br />
         Powered by <code>@theowlops/rogue-avatar-core</code>.
       </p>
     </div>

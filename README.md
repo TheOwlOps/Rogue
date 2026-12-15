@@ -30,8 +30,8 @@ In the first minute you can:
 - 🎬 **Open Animations** — all 66 animations on a timeline; build your own montage, export it as a GIF
 - 💬 **Open the [chat demo](https://theowlops.github.io/Rogue/chat.html)** — send the bot a message and watch it think → work → type → celebrate; or drive it with the phase chips
 - 🖼️ **See everything at once** — [the state board](https://theowlops.github.io/Rogue/#planche) with all 66 states side by side
-- 🎎 **Meet the [character cast](https://theowlops.github.io/Rogue/characters.html)** — 48 hand-drawn characters (24 daruma, Thạch Sao, Bé Cụt, Thạch Jelly, Nấm Lùn, Bánh Bao, and a daruma-style animal troupe: cat, frog, bear, rabbit, fox, panda, chick, octopus, ghost, robot, owl, pig — every one on the daruma body) sharing 15 smooth motions: dance, jump with squash-and-stretch landings, spin, sleep, celebrate… every open-eyed face blinks on its own calendar
-- 🎉 **Crash the [Avatar Party](https://theowlops.github.io/Rogue/party.html)** — a dance floor of up to 48 characters, each with its own groove; click one to make it celebrate, conduct the whole floor with Dance / Chill / Celebrate
+- 🎎 **Meet the [character cast](https://theowlops.github.io/Rogue/characters.html)** — 30 hand-drawn characters (24 daruma plus Thạch Sao, Bé Cụt, Thạch Jelly, Nấm Lùn and Bánh Bao) sharing 15 smooth motions: dance, jump with squash-and-stretch landings, spin, sleep, celebrate… every open-eyed face blinks on its own calendar
+- 🎉 **Crash the [Avatar Party](https://theowlops.github.io/Rogue/party.html)** — a dance floor of up to 30 characters, each with its own groove; click one to make it celebrate, conduct the whole floor with Dance / Chill / Celebrate
 - 🎭 **Put yours on the [Stage](https://theowlops.github.io/Rogue/stage.html)** — one character, fullscreen, alive as a living wallpaper: it leans toward your cursor, drifts through calm motions and celebrates when you poke it. The studio share link (`#c=daruma-do`) opens YOUR character there
 - 💬 **Chat with one** — the [chat demo](https://theowlops.github.io/Rogue/chat.html) runs a character through listening → thinking → working → typing → celebrating as it answers
 

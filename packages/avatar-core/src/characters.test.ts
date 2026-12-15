@@ -10,13 +10,13 @@ import {
 } from './characters.js'
 
 describe('character roster', () => {
-  it('ships 48 characters with unique ids', () => {
-    expect(CHARACTERS).toHaveLength(48)
-    expect(new Set(CHARACTERS.map((c) => c.id)).size).toBe(48)
+  it('ships 30 characters with unique ids', () => {
+    expect(CHARACTERS).toHaveLength(30)
+    expect(new Set(CHARACTERS.map((c) => c.id)).size).toBe(30)
   })
 
-  it('keeps 42 daruma-style characters plus 6 specials', () => {
-    expect(CHARACTERS.filter((c) => c.species === 'daruma')).toHaveLength(42)
+  it('keeps the daruma family at 24 plus 6 specials', () => {
+    expect(CHARACTERS.filter((c) => c.species === 'daruma')).toHaveLength(24)
     expect(CHARACTERS.filter((c) => c.species !== 'daruma')).toHaveLength(6)
   })
 
