@@ -1,4 +1,4 @@
 import RogueAvatar from './RogueAvatar.vue'
 
 export { RogueAvatar }
-export type { ChatPhase, StateId } from '@theowlops/rogue-avatar-core'
+export type { ChatPhase, MotionId } from '@theowlops/rogue-avatar-core'

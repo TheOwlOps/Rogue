@@ -3,7 +3,7 @@
   "dependencies": {
     "@theowlops/rogue-avatar-core": "workspace:*"
   },
-  "description": "React component for the Rogue animated avatar: <RogueAvatar phase=\"working\" />.",
+  "description": "React component for a Rogue character: <RogueAvatar character=\"daruma-do\" phase=\"working\" />.",
   "devDependencies": {
     "@types/react": "^19.0.0",
     "react": "^19.0.0",

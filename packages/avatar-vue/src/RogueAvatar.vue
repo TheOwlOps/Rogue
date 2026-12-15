@@ -1,76 +1,60 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
-  createAvatar,
-  type AvatarHandle,
+  createCharacterAvatar,
+  type CharacterAvatarHandle,
   type ChatPhase,
-  type StateId
+  type MotionId
 } from '@theowlops/rogue-avatar-core'
 
 /**
- * Animated bot avatar for Vue chat apps.
+ * Animated Rogue character for Vue chat apps.
  *
  * ```vue
- * <RogueAvatar :phase="botBusy ? 'working' : 'idle'" :size="40" />
+ * <RogueAvatar character="daruma-do" :phase="botBusy ? 'working' : 'idle'" :size="40" />
  * ```
  */
 const props = withDefaults(
   defineProps<{
-    /** What the bot is doing — the chat-app API. Wins over `state`. */
+    /** Character id from the core roster (`CHARACTERS`). */
+    character?: string
+    /** What the bot is doing — the chat-app API. Wins over `motion`. */
     phase?: ChatPhase
-    /** A single engine state (66 available, see `STATES` in core). */
-    state?: StateId
+    /** A single motion (15 available, see `MOTIONS` in core). */
+    motion?: MotionId
     /** Pixel size (square). */
     size?: number
-    shape?: string
-    color?: string
-    expression?: string
-    accessory?: string
-    paper?: string
+    /** Pastel disc backdrop. */
+    backdrop?: boolean
   }>(),
-  { size: 96 }
+  { character: 'daruma-do', size: 96 }
 )
 
 const host = ref<HTMLElement | null>(null)
-let handle: AvatarHandle | null = null
+let handle: CharacterAvatarHandle | null = null
 
 onMounted(() => {
   if (!host.value) return
-  handle = createAvatar(host.value, {
+  handle = createCharacterAvatar(host.value, {
+    character: props.character,
     size: props.size,
-    shape: props.shape,
-    color: props.color,
-    expression: props.expression,
-    accessory: props.accessory,
-    paper: props.paper
+    backdrop: props.backdrop
   })
   if (props.phase) handle.setPhase(props.phase)
-  else if (props.state) handle.setState(props.state)
+  else if (props.motion) handle.setMotion(props.motion)
 })
 
 watch(
-  () => [props.phase, props.state] as const,
-  ([phase, state]) => {
+  () => props.character,
+  (c) => handle?.setCharacter(c)
+)
+watch(
+  () => [props.phase, props.motion] as const,
+  ([phase, motion]) => {
     if (!handle) return
     if (phase) handle.setPhase(phase)
-    else if (state) handle.setState(state)
+    else if (motion) handle.setMotion(motion)
   }
-)
-watch(
-  () => props.shape,
-  (s) => s && handle?.setShape(s)
-)
-watch(
-  () => props.color,
-  (c) => c && handle?.setColor(c)
-)
-watch(
-  () => props.expression,
-  (e) => e && handle?.setExpression(e)
-)
-watch(
-  () => props.accessory,
-  (a) => a && handle?.setAccessory(a)
 )
 
 onBeforeUnmount(() => {

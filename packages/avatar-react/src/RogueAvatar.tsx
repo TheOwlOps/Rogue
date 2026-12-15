@@ -1,47 +1,41 @@
 import { useEffect, useRef } from 'react'
 import {
-  createAvatar,
-  type AvatarHandle,
+  createCharacterAvatar,
+  type CharacterAvatarHandle,
   type ChatPhase,
-  type StateId
+  type MotionId
 } from '@theowlops/rogue-avatar-core'
 
 export interface RogueAvatarProps {
-  /** What the bot is doing — the chat-app API. Wins over `state`. */
+  /** Character id from the core roster (`CHARACTERS`). Default 'daruma-do'. */
+  character?: string
+  /** What the bot is doing — the chat-app API. Wins over `motion`. */
   phase?: ChatPhase
-  /** A single engine state (66 available, see `STATES` in core). */
-  state?: StateId
+  /** A single motion (15 available, see `MOTIONS` in core). */
+  motion?: MotionId
   /** Pixel size (square). Default 96. */
   size?: number
-  /** Shape id from the core catalogue. */
-  shape?: string
-  /** Colour id from the core catalogue. */
-  color?: string
-  /** Rest-expression id from the core catalogue. */
-  expression?: string
-  /** Accessory id from the core catalogue (`ACCESSORIES`). */
-  accessory?: string
-  /** Background colour behind the avatar (the eyes see through to it). */
-  paper?: string
+  /** Pastel disc backdrop. Default false (transparent). */
+  backdrop?: boolean
   className?: string
   style?: React.CSSProperties
 }
 
 /**
- * Animated bot avatar for React chat apps.
+ * Animated Rogue character for React chat apps.
  *
  * ```tsx
- * <RogueAvatar phase={botBusy ? 'working' : 'idle'} size={40} />
+ * <RogueAvatar character="daruma-do" phase={botBusy ? 'working' : 'idle'} size={40} />
  * ```
  */
 export function RogueAvatar(props: RogueAvatarProps) {
   const hostRef = useRef<HTMLDivElement>(null)
-  const handleRef = useRef<AvatarHandle | null>(null)
-  const { phase, state, size = 96, shape, color, expression, accessory, paper } = props
+  const handleRef = useRef<CharacterAvatarHandle | null>(null)
+  const { character = 'daruma-do', phase, motion, size = 96, backdrop } = props
 
   useEffect(() => {
     if (!hostRef.current) return
-    const handle = createAvatar(hostRef.current, { size, shape, color, expression, accessory, paper })
+    const handle = createCharacterAvatar(hostRef.current, { character, size, backdrop })
     handleRef.current = handle
     return () => {
       handle.destroy()
@@ -52,24 +46,15 @@ export function RogueAvatar(props: RogueAvatarProps) {
   }, [])
 
   useEffect(() => {
+    handleRef.current?.setCharacter(character)
+  }, [character])
+
+  useEffect(() => {
     const h = handleRef.current
     if (!h) return
     if (phase) h.setPhase(phase)
-    else if (state) h.setState(state)
-  }, [phase, state])
-
-  useEffect(() => {
-    if (shape) handleRef.current?.setShape(shape)
-  }, [shape])
-  useEffect(() => {
-    if (color) handleRef.current?.setColor(color)
-  }, [color])
-  useEffect(() => {
-    if (expression) handleRef.current?.setExpression(expression)
-  }, [expression])
-  useEffect(() => {
-    if (accessory) handleRef.current?.setAccessory(accessory)
-  }, [accessory])
+    else if (motion) h.setMotion(motion)
+  }, [phase, motion])
 
   return (
     <div

@@ -1,6 +1,6 @@
 /**
- * The character roster — Rogue's cast, replacing the old morphing-blob
- * cast on every character surface (party floor, character studio).
+ * The character roster — Rogue's cast, on every character surface
+ * (studio, party floor, chat, stage).
  *
  * Thirty hand-drawn SVG characters: a 24-strong daruma family plus the
  * specials (Thạch Sao the peach jelly, Bé Cụt the penguin, Thạch Jelly,
@@ -12,7 +12,10 @@
  * on landings, ease-in-out spins, a heartbeat pulse for love — and every
  * open-eyed face blinks on its own deterministic calendar.
  */
-import type { ChatPhase } from './chat.js'
+/** What a chat bot is doing right now — the vocabulary chat apps speak. */
+export type ChatPhase =
+  | 'offline' | 'sleeping' | 'idle' | 'listening' | 'thinking'
+  | 'working' | 'typing' | 'speaking' | 'happy' | 'celebrating' | 'error'
 
 export type Species = 'daruma' | 'peach' | 'penguin' | 'jelly' | 'mushroom' | 'bun'
 export type FaceKind =

@@ -1,1 +1,42 @@
-{"author":"TheOwlOps","description":"Framework-agnostic animated SVG avatar engine for chat apps: 66 morphing animation states, 20 shapes, 28 expressions, 36 colours. Pure TypeScript, zero dependencies.","devDependencies":{"typescript":"^5.9.3","vitest":"^4.1.10"},"exports":{".":{"import":"./dist/index.js","types":"./dist/index.d.ts"}},"files":["dist"],"keywords":["avatar","svg","animation","chat","bot","sdk"],"license":"MIT","main":"./dist/index.js","module":"./dist/index.js","name":"@theowlops/rogue-avatar-core","repository":{"directory":"packages/avatar-core","type":"git","url":"git+https://github.com/TheOwlOps/Rogue.git"},"scripts":{"build":"tsc -p tsconfig.json","test":"vitest run","typecheck":"tsc -p tsconfig.json --noEmit"},"type":"module","types":"./dist/index.d.ts","version":"0.2.0"}
+{
+  "author": "TheOwlOps",
+  "description": "30 hand-drawn SVG characters (24 daruma plus specials) sharing 15 smooth deterministic motions, for chat apps. Pure TypeScript, zero dependencies.",
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "avatar",
+    "svg",
+    "animation",
+    "chat",
+    "bot",
+    "sdk"
+  ],
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "name": "@theowlops/rogue-avatar-core",
+  "repository": {
+    "directory": "packages/avatar-core",
+    "type": "git",
+    "url": "git+https://github.com/TheOwlOps/Rogue.git"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "version": "0.2.0"
+}

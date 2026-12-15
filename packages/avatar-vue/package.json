@@ -3,7 +3,7 @@
   "dependencies": {
     "@theowlops/rogue-avatar-core": "workspace:*"
   },
-  "description": "Vue component for the Rogue animated avatar: <RogueAvatar phase=\"working\" />.",
+  "description": "Vue component for a Rogue character: <RogueAvatar character=\"daruma-do\" phase=\"working\" />.",
   "devDependencies": {
     "typescript": "^5.9.3",
     "vue": "^3.5.41",
