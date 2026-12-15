@@ -2,9 +2,11 @@
  * The character roster — Rogue's cast, replacing the old morphing-blob
  * cast on every character surface (party floor, character studio).
  *
- * Thirty hand-drawn SVG characters: a 24-strong daruma family plus the
+ * Forty-eight hand-drawn SVG characters: a 24-strong daruma family, the
  * specials (Thạch Sao the peach jelly, Bé Cụt the penguin, Thạch Jelly,
- * Nấm Lùn the mushroom, Bánh Bao the steamed bun). Every character is a
+ * Nấm Lùn the mushroom, Bánh Bao the steamed bun) and an animal troupe
+ * (cat, frog, bear, rabbit, fox, panda, chick, octopus, ghost, robot,
+ * owl, pig). Every character is a
  * pure function of (character, motion, time): the same instant in gives
  * the same pixels out, exactly like the engine underneath.
  *
@@ -14,7 +16,10 @@
  */
 import type { ChatPhase } from './chat.js'
 
-export type Species = 'daruma' | 'peach' | 'penguin' | 'jelly' | 'mushroom' | 'bun'
+export type Species =
+  | 'daruma' | 'peach' | 'penguin' | 'jelly' | 'mushroom' | 'bun'
+  | 'cat' | 'frog' | 'bear' | 'rabbit' | 'fox' | 'panda'
+  | 'chick' | 'octopus' | 'ghost' | 'robot' | 'owl' | 'pig'
 export type FaceKind =
   | 'vui' | 'limdim' | 'nhaymat' | 'ngacnhien' | 'tim' | 'cuoilon'
   | 'ngu' | 'khoc' | 'gian' | 'kinh' | 'meo' | 'an'
@@ -72,7 +77,27 @@ export const CHARACTERS: readonly CharacterDef[] = [
   { id: 'be-cut', name: 'Bé Cụt', species: 'penguin', color: '#3D4E63', dark: '#2C3A4C', face: 'vui', accessory: 'none' },
   { id: 'thach-jelly', name: 'Thạch Jelly', species: 'jelly', color: '#7FE7C4', dark: '#43CDA9', face: 'limdim', accessory: 'sao' },
   { id: 'nam-lun', name: 'Nấm Lùn', species: 'mushroom', color: '#FF5A5F', dark: '#D93A3A', face: 'vui', accessory: 'none' },
-  { id: 'banh-bao', name: 'Bánh Bao', species: 'bun', color: '#FFF8EE', dark: '#E8B06A', face: 'vui', accessory: 'mam' }
+  { id: 'banh-bao', name: 'Bánh Bao', species: 'bun', color: '#FFF8EE', dark: '#E8B06A', face: 'vui', accessory: 'mam' },
+  // The animal troupe — twelve new species…
+  { id: 'meo-cam', name: 'Mèo Cam', species: 'cat', color: '#FFB35C', dark: '#E8892B', face: 'meo', accessory: 'none' },
+  { id: 'ech-xanh', name: 'Ếch Xanh', species: 'frog', color: '#7ED957', dark: '#4CAF50', face: 'cuoilon', accessory: 'mam' },
+  { id: 'gau-nau', name: 'Gấu Nâu', species: 'bear', color: '#B07A4F', dark: '#8A5A3B', face: 'vui', accessory: 'none' },
+  { id: 'tho-trang', name: 'Thỏ Trắng', species: 'rabbit', color: '#FFF6F8', dark: '#F2C6D8', face: 'nhaymat', accessory: 'hoa' },
+  { id: 'cao-cam', name: 'Cáo Cam', species: 'fox', color: '#FF8A3D', dark: '#D96A1E', face: 'vui', accessory: 'none' },
+  { id: 'gau-truc', name: 'Gấu Trúc', species: 'panda', color: '#FFFFFF', dark: '#33333D', face: 'limdim', accessory: 'mam' },
+  { id: 'ga-vang', name: 'Gà Vàng', species: 'chick', color: '#FFE066', dark: '#F2B705', face: 'ngacnhien', accessory: 'none' },
+  { id: 'bach-tuoc-tim', name: 'Bạch Tuộc Tím', species: 'octopus', color: '#C39BFF', dark: '#9B6FE8', face: 'vui', accessory: 'sao' },
+  { id: 'ma-trang', name: 'Ma Trắng', species: 'ghost', color: '#F4F6FF', dark: '#C9D4F2', face: 'ngacnhien', accessory: 'none' },
+  { id: 'ro-bot-xanh', name: 'Rô-bốt Xanh', species: 'robot', color: '#BFE3F2', dark: '#5AA9C9', face: 'kinh', accessory: 'none' },
+  { id: 'cu-nau', name: 'Cú Nâu', species: 'owl', color: '#A9744F', dark: '#7E5233', face: 'vui', accessory: 'none' },
+  { id: 'heo-hong', name: 'Heo Hồng', species: 'pig', color: '#FFC2D4', dark: '#F29BBB', face: 'tim', accessory: 'no' },
+  // …and six of them in a second colourway.
+  { id: 'meo-den', name: 'Mèo Đen', species: 'cat', color: '#4A4A58', dark: '#33333D', face: 'limdim', accessory: 'sao' },
+  { id: 'ech-bac-ha', name: 'Ếch Bạc Hà', species: 'frog', color: '#8FE3C0', dark: '#35C69E', face: 'ngu', accessory: 'hoa' },
+  { id: 'tho-tim', name: 'Thỏ Tím', species: 'rabbit', color: '#E4D7FF', dark: '#B79CFF', face: 'tim', accessory: 'no' },
+  { id: 'cao-xam', name: 'Cáo Xám', species: 'fox', color: '#B9C4CE', dark: '#7C8794', face: 'nhaymat', accessory: 'giotnuoc' },
+  { id: 'ga-hong', name: 'Gà Hồng', species: 'chick', color: '#FFD1DC', dark: '#FF8FA3', face: 'cuoilon', accessory: 'dau' },
+  { id: 'bach-tuoc-hong', name: 'Bạch Tuộc Hồng', species: 'octopus', color: '#FFB3C7', dark: '#FF7FA5', face: 'nhaymat', accessory: 'hoa' }
 ]
 
 export const CHARACTER_BY_ID: ReadonlyMap<string, CharacterDef> = new Map(
@@ -450,6 +475,130 @@ function bodyMarkup(c: CharacterDef, blink: number): string {
         '<rect x="206" y="736" width="612" height="76" rx="38" fill="#F4CE92"/>' +
         `<ellipse cx="202" cy="700" rx="72" ry="44" fill="${c.color}" transform="rotate(-28 202 700)"/>` +
         `<ellipse cx="832" cy="588" rx="72" ry="44" fill="${c.color}" transform="rotate(42 832 588)"/>`
+    case 'cat':
+    case 'frog':
+    case 'bear':
+    case 'rabbit':
+    case 'fox':
+    case 'panda':
+    case 'chick':
+    case 'pig':
+    case 'owl': {
+      const arms =
+        `<ellipse cx="188" cy="616" rx="60" ry="98" fill="${c.dark}" transform="rotate(20 188 616)"/>` +
+        `<ellipse cx="836" cy="616" rx="60" ry="98" fill="${c.dark}" transform="rotate(-20 836 616)"/>`
+      const feet =
+        `<ellipse cx="380" cy="872" rx="98" ry="44" fill="${c.dark}"/><ellipse cx="644" cy="872" rx="98" ry="44" fill="${c.dark}"/>`
+      const body =
+        `<path d="M512 190 C716 190 836 366 836 578 C836 776 700 872 512 872 C324 872 188 776 188 578 C188 366 308 190 512 190 Z" fill="${c.color}"/>` +
+        '<ellipse cx="356" cy="368" rx="92" ry="48" fill="#FFFFFF" opacity="0.32" transform="rotate(-26 356 368)"/>'
+      const belly = '<ellipse cx="512" cy="718" rx="180" ry="122" fill="#FFFFFF" opacity="0.55"/>'
+      switch (c.species) {
+        case 'cat':
+          return `<path d="M828 700 Q962 640 928 480 Q914 410 850 428 Q900 560 792 620 Z" fill="${c.dark}"/>` +
+            `<path d="M286 332 L262 156 L438 248 Z" fill="${c.color}"/><path d="M738 332 L762 156 L586 248 Z" fill="${c.color}"/>` +
+            '<path d="M302 292 L292 206 L384 252 Z" fill="#FFB3C7"/><path d="M722 292 L732 206 L640 252 Z" fill="#FFB3C7"/>' +
+            arms + feet + body + belly +
+            '<path d="M372 250 Q512 214 652 250 M400 300 Q512 272 624 300" fill="none" stroke="' + c.dark + '" stroke-width="26" stroke-linecap="round" opacity="0.65"/>' +
+            face +
+            `<path d="M196 580 L330 606 M210 652 L332 632 M828 580 L694 606 M814 652 L692 632" stroke="${INK}" stroke-width="16" stroke-linecap="round" opacity="0.55"/>` +
+            acc
+        case 'frog':
+          return arms + feet + body +
+            '<ellipse cx="512" cy="716" rx="196" ry="128" fill="#FFF7D6"/>' +
+            '<circle cx="330" cy="252" r="66" fill="' + c.color + '"/><circle cx="694" cy="252" r="66" fill="' + c.color + '"/>' +
+            '<circle cx="330" cy="252" r="34" fill="#FFFFFF"/><circle cx="694" cy="252" r="34" fill="#FFFFFF"/>' +
+            `<circle cx="330" cy="252" r="17" fill="${INK}"/><circle cx="694" cy="252" r="17" fill="${INK}"/>` +
+            face + acc
+        case 'bear':
+          return `<circle cx="302" cy="268" r="88" fill="${c.color}"/><circle cx="722" cy="268" r="88" fill="${c.color}"/>` +
+            '<circle cx="302" cy="268" r="46" fill="#E8C39A"/><circle cx="722" cy="268" r="46" fill="#E8C39A"/>' +
+            arms + feet + body + belly +
+            '<ellipse cx="512" cy="616" rx="130" ry="92" fill="#F3DFC2"/>' +
+            face + acc
+        case 'rabbit':
+          return `<ellipse cx="386" cy="158" rx="60" ry="150" fill="${c.color}" transform="rotate(-13 386 158)"/>` +
+            `<ellipse cx="638" cy="158" rx="60" ry="150" fill="${c.color}" transform="rotate(13 638 158)"/>` +
+            '<ellipse cx="386" cy="176" rx="30" ry="104" fill="#FFB3C7" transform="rotate(-13 386 176)"/>' +
+            '<ellipse cx="638" cy="176" rx="30" ry="104" fill="#FFB3C7" transform="rotate(13 638 176)"/>' +
+            arms + feet + body +
+            '<ellipse cx="512" cy="718" rx="180" ry="122" fill="#FFE9F1"/>' +
+            face +
+            '<rect x="486" y="636" width="52" height="56" rx="14" fill="#FFFFFF" stroke="#E8CBD8" stroke-width="8"/>' +
+            '<path d="M512 640 L512 688" stroke="#E8CBD8" stroke-width="8"/>' +
+            acc
+        case 'fox':
+          return `<path d="M820 760 Q980 700 946 520 Q928 420 836 470 Q884 620 764 680 Z" fill="${c.dark}"/>` +
+            '<path d="M884 540 Q946 520 946 520 Q960 640 868 716 Q908 620 884 540 Z" fill="#FFFFFF"/>' +
+            `<path d="M282 340 L250 140 L452 244 Z" fill="${c.color}"/><path d="M742 340 L774 140 L572 244 Z" fill="${c.color}"/>` +
+            `<path d="M300 292 L286 196 L398 248 Z" fill="${c.dark}"/><path d="M724 292 L738 196 L626 248 Z" fill="${c.dark}"/>` +
+            arms + feet + body +
+            '<path d="M252 560 Q360 760 512 772 Q664 760 772 560 Q700 856 512 856 Q324 856 252 560 Z" fill="#FFFFFF"/>' +
+            face + acc
+        case 'panda':
+          return `<circle cx="298" cy="264" r="92" fill="${c.dark}"/><circle cx="726" cy="264" r="92" fill="${c.dark}"/>` +
+            arms + feet + body +
+            `<ellipse cx="402" cy="512" rx="74" ry="96" fill="${c.dark}" transform="rotate(-18 402 512)"/>` +
+            `<ellipse cx="622" cy="512" rx="74" ry="96" fill="${c.dark}" transform="rotate(18 622 512)"/>` +
+            face + acc
+        case 'chick':
+          return `<ellipse cx="196" cy="612" rx="62" ry="104" fill="${c.dark}" transform="rotate(24 196 612)"/>` +
+            `<ellipse cx="828" cy="612" rx="62" ry="104" fill="${c.dark}" transform="rotate(-24 828 612)"/>` +
+            '<ellipse cx="392" cy="884" rx="92" ry="40" fill="#FF9F2E"/><ellipse cx="632" cy="884" rx="92" ry="40" fill="#FF9F2E"/>' +
+            body + belly +
+            `<path d="M452 204 Q436 132 388 114 M512 192 Q512 118 512 94 M572 204 Q588 132 636 114" fill="none" stroke="${c.dark}" stroke-width="30" stroke-linecap="round"/>` +
+            face +
+            '<path d="M512 566 L580 612 Q512 664 444 612 Z" fill="#FF9F2E"/>' +
+            acc
+        case 'pig':
+          return `<path d="M832 620 Q920 600 896 528 Q880 478 828 500" fill="none" stroke="${c.dark}" stroke-width="30" stroke-linecap="round"/>` +
+            `<ellipse cx="316" cy="262" rx="72" ry="52" fill="${c.dark}" transform="rotate(-34 316 262)"/>` +
+            `<ellipse cx="708" cy="262" rx="72" ry="52" fill="${c.dark}" transform="rotate(34 708 262)"/>` +
+            arms + feet + body + belly +
+            face +
+            '<ellipse cx="512" cy="616" rx="96" ry="68" fill="#FFA8C0"/>' +
+            '<ellipse cx="478" cy="616" rx="17" ry="26" fill="#E56B84"/><ellipse cx="546" cy="616" rx="17" ry="26" fill="#E56B84"/>' +
+            acc
+        case 'owl':
+          return `<path d="M300 300 L268 168 L404 240 Z" fill="${c.dark}"/><path d="M724 300 L756 168 L620 240 Z" fill="${c.dark}"/>` +
+            `<ellipse cx="200" cy="620" rx="62" ry="116" fill="${c.dark}" transform="rotate(22 200 620)"/>` +
+            `<ellipse cx="824" cy="620" rx="62" ry="116" fill="${c.dark}" transform="rotate(-22 824 620)"/>` +
+            '<ellipse cx="420" cy="886" rx="74" ry="36" fill="#FF9F2E"/><ellipse cx="604" cy="886" rx="74" ry="36" fill="#FF9F2E"/>' +
+            body +
+            '<ellipse cx="512" cy="724" rx="188" ry="128" fill="#F3DFC2"/>' +
+            '<path d="M404 700 Q440 736 476 700 Q512 736 548 700 Q584 736 620 700 M440 772 Q476 806 512 772 Q548 806 584 772" fill="none" stroke="' + c.dark + '" stroke-width="18" stroke-linecap="round" opacity="0.6"/>' +
+            '<circle cx="402" cy="512" r="104" fill="#FFF6E8"/><circle cx="622" cy="512" r="104" fill="#FFF6E8"/>' +
+            face +
+            '<path d="M512 580 L558 620 Q512 666 466 620 Z" fill="#FF9F2E"/>' +
+            acc
+      }
+      return ''
+    }
+    case 'octopus':
+      return `<path d="M224 820 Q224 700 300 700 Q300 820 376 820 Q376 700 452 700 Q452 820 528 820 Q528 700 604 700 Q604 820 680 820 Q680 700 756 700 Q756 820 800 820 L800 540 Q800 212 512 212 Q224 212 224 540 Z" fill="${c.color}"/>` +
+        '<ellipse cx="360" cy="392" rx="94" ry="50" fill="#FFFFFF" opacity="0.45" transform="rotate(-26 360 392)"/>' +
+        `<circle cx="330" cy="330" r="30" fill="${c.dark}" opacity="0.55"/><circle cx="690" cy="300" r="24" fill="${c.dark}" opacity="0.55"/><circle cx="736" cy="430" r="34" fill="${c.dark}" opacity="0.45"/>` +
+        `<ellipse cx="206" cy="620" rx="58" ry="92" fill="${c.dark}" transform="rotate(26 206 620)"/>` +
+        `<ellipse cx="828" cy="540" rx="58" ry="92" fill="${c.dark}" transform="rotate(-46 828 540)"/>` +
+        face + acc
+    case 'ghost':
+      return `<ellipse cx="196" cy="596" rx="74" ry="48" fill="${c.color}" transform="rotate(-30 196 596)"/>` +
+        `<ellipse cx="836" cy="500" rx="74" ry="48" fill="${c.color}" transform="rotate(48 836 500)"/>` +
+        `<path d="M240 852 L240 520 Q240 214 512 214 Q784 214 784 520 L784 852 Q712 772 640 852 Q568 928 496 852 Q424 772 352 852 Q288 922 240 852 Z" fill="${c.color}"/>` +
+        '<ellipse cx="368" cy="400" rx="92" ry="50" fill="#FFFFFF" opacity="0.8" transform="rotate(-26 368 400)"/>' +
+        face + acc
+    case 'robot':
+      return `<path d="M512 196 L512 116" stroke="${c.dark}" stroke-width="28" stroke-linecap="round"/>` +
+        '<circle cx="512" cy="96" r="42" fill="#FF6B8A"/>' +
+        `<rect x="150" y="470" width="64" height="150" rx="32" fill="${c.dark}"/><rect x="810" y="470" width="64" height="150" rx="32" fill="${c.dark}"/>` +
+        `<ellipse cx="196" cy="680" rx="54" ry="92" fill="${c.dark}" transform="rotate(18 196 680)"/>` +
+        `<ellipse cx="828" cy="680" rx="54" ry="92" fill="${c.dark}" transform="rotate(-18 828 680)"/>` +
+        `<ellipse cx="388" cy="892" rx="100" ry="42" fill="${c.dark}"/><ellipse cx="636" cy="892" rx="100" ry="42" fill="${c.dark}"/>` +
+        `<rect x="196" y="206" width="632" height="640" rx="240" fill="${c.color}"/>` +
+        '<ellipse cx="360" cy="360" rx="96" ry="50" fill="#FFFFFF" opacity="0.6" transform="rotate(-26 360 360)"/>' +
+        '<rect x="372" y="700" width="280" height="104" rx="52" fill="#FFFFFF" opacity="0.75"/>' +
+        '<circle cx="442" cy="752" r="26" fill="#FF6B8A"/><circle cx="512" cy="752" r="26" fill="#FFD23F"/><circle cx="582" cy="752" r="26" fill="#35C69E"/>' +
+        face + acc
   }
 }
 

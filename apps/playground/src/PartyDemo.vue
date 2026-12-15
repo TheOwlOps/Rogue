@@ -18,7 +18,7 @@ const FUN_POOL: MotionId[] = [
   'dance', 'bob', 'sway', 'wave', 'jump', 'spin', 'squash', 'love', 'march', 'peek'
 ]
 const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(Math.random() * arr.length)]!
-const counts = [8, 12, 16, 24, 30]
+const counts = [8, 12, 16, 24, 36, 48]
 const count = ref(12)
 const bots = ref<CharacterDef[]>([])
 const pokedId = ref<string | null>(null)
@@ -145,7 +145,7 @@ onBeforeUnmount(teardown)
       </div>
 
       <p class="mt-5 text-center text-xs leading-relaxed text-[var(--muted)]">
-        30 nhân vật · 15 chuyển động mượt · chớp mắt tự nhiên.<br />
+        48 nhân vật · 15 chuyển động mượt · chớp mắt tự nhiên.<br />
         Powered by <code>@theowlops/rogue-avatar-core</code>.
       </p>
     </div>

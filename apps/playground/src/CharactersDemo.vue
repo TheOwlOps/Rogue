@@ -9,7 +9,7 @@ import {
 } from '@theowlops/rogue-avatar-core'
 
 /**
- * The character studio: the whole 30-strong cast on one stage. Pick a
+ * The character studio: the whole 48-strong cast on one stage. Pick a
  * motion and every character plays it (each on its own phase offset, so
  * the crowd never moves in lockstep); click one and it celebrates.
  */
@@ -78,7 +78,7 @@ onBeforeUnmount(teardown)
 
       <h1 class="mt-3 text-center text-3xl font-bold">🎎 Dàn nhân vật Rogue</h1>
       <p class="mt-1 text-center text-sm text-[var(--muted)]">
-        30 nhân vật · 15 chuyển động mượt · chớp mắt tự nhiên. Bấm vào một con để nó ăn mừng.
+        48 nhân vật · 15 chuyển động mượt · chớp mắt tự nhiên. Bấm vào một con để nó ăn mừng.
       </p>
 
       <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
@@ -111,7 +111,7 @@ onBeforeUnmount(teardown)
       </div>
 
       <p class="mt-5 text-center text-xs leading-relaxed text-[var(--muted)]">
-        24 daruma + Thạch Sao, Bé Cụt, Thạch Jelly, Nấm Lùn, Bánh Bao — một hệ chuyển động cho tất cả.<br />
+        24 daruma + Thạch Sao, Bé Cụt, Nấm Lùn, Bánh Bao + mèo, ếch, gấu, thỏ, cáo, gấu trúc, gà, bạch tuộc, ma, rô-bốt, cú, heo — một hệ chuyển động cho tất cả.<br />
         Powered by <code>@theowlops/rogue-avatar-core</code>.
       </p>
     </div>
