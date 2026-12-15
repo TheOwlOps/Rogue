@@ -30,7 +30,8 @@ In the first minute you can:
 - 🎬 **Open Animations** — all 66 animations on a timeline; build your own montage, export it as a GIF
 - 💬 **Open the [chat demo](https://theowlops.github.io/Rogue/chat.html)** — send the bot a message and watch it think → work → type → celebrate; or drive it with the phase chips
 - 🖼️ **See everything at once** — [the state board](https://theowlops.github.io/Rogue/#planche) with all 66 states side by side
-- 🎉 **Crash the [Avatar Party](https://theowlops.github.io/Rogue/party.html)** — a dance floor of up to 24 bots, each with a random face and its own groove; click one to make it celebrate, conduct the whole floor with Dance / Chill / Celebrate
+- 🎎 **Meet the [character cast](https://theowlops.github.io/Rogue/characters.html)** — 30 hand-drawn characters (24 daruma plus Thạch Sao, Bé Cụt, Thạch Jelly, Nấm Lùn and Bánh Bao) sharing 15 smooth motions: dance, jump with squash-and-stretch landings, spin, sleep, celebrate… every open-eyed face blinks on its own calendar
+- 🎉 **Crash the [Avatar Party](https://theowlops.github.io/Rogue/party.html)** — a dance floor of up to 30 characters, each with its own groove; click one to make it celebrate, conduct the whole floor with Dance / Chill / Celebrate
 - 🎭 **Put yours on the [Stage](https://theowlops.github.io/Rogue/stage.html)** — one avatar, fullscreen, alive as a living wallpaper: it watches your cursor, drifts through calm animations and celebrates when you poke it. Your studio share link + `stage.html` puts YOUR bot up there
 
 ## What makes it tick
@@ -55,6 +56,12 @@ avatar.setPhase('idle')      // done
 avatar.setState('galaxy')    // or any of the 67 states, directly
 avatar.followPointer()       // at rest, the head watches the visitor's cursor
 avatar.setAccessory('crown') // accessories live in the engine: exports wear them too
+
+import { createCharacterAvatar } from '@theowlops/rogue-avatar-core'
+const daruma = createCharacterAvatar(document.querySelector('#bot')!, {
+  character: 'daruma-do', size: 96
+})
+daruma.setPhase('celebrating') // or setMotion('dance') — 15 smooth motions
 ```
 
 React and Vue wrappers ship too (`<RogueAvatar phase="working" />`). Packages: [`avatar-core`](packages/avatar-core) · [`avatar-react`](packages/avatar-react) · [`avatar-vue`](packages/avatar-vue) · studio in [`apps/playground`](apps/playground).

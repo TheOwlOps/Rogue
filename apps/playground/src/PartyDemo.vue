@@ -1,57 +1,34 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
-  COLORS,
-  EXPRESSIONS,
-  SHAPES,
-  createAvatar,
-  type AvatarHandle,
-  type StateId
+  CHARACTERS,
+  createCharacterAvatar,
+  type CharacterAvatarHandle,
+  type CharacterDef,
+  type MotionId
 } from '@theowlops/rogue-avatar-core'
 
 /**
- * The avatar party: a whole dance floor of bots, each with a random look and
- * its own random fun cycle, all driven through the public SDK surface.
- * Click a bot and it celebrates; the buttons conduct the whole floor.
- * Bounce/hop stay out of the random pools — the floor grooves, it doesn't
- * pogo.
+ * The avatar party: a dance floor of Rogue characters — daruma, Thạch
+ * Sao, Bé Cụt and friends — each with its own smooth-motion groove.
+ * Click one and it celebrates; the buttons conduct the whole floor.
  */
 
-const FUN_POOL: StateId[] = [
-  'dance', 'spin', 'flip', 'wiggle', 'swing', 'float', 'drift', 'roll',
-  'wave', 'galaxy', 'fireworks', 'confetti', 'sparkle', 'bubbles', 'heart',
-  'star', 'rocket', 'ufo', 'ghost', 'vinyl', 'orbit', 'comet', 'burst',
-  'laugh', 'love'
+const FUN_POOL: MotionId[] = [
+  'dance', 'bob', 'sway', 'wave', 'jump', 'spin', 'squash', 'love', 'march', 'peek'
 ]
-const REACTIONS: StateId[] = ['burst', 'heart', 'fireworks', 'laugh', 'love', 'sparkle', 'confetti']
-const NAMES = [
-  'Mochi', 'Boba', 'Kiki', 'Momo', 'Luna', 'Milo', 'Piko', 'Nana', 'Taro',
-  'Yuki', 'Bibi', 'Lulu', 'Coco', 'Puff', 'Miso', 'Sora', 'Hana', 'Pudding',
-  'Waffle', 'Berry', 'Ghost', 'Cosmos', 'Royal', 'Pixel', 'Noodle', 'Biscuit'
-]
-
-interface Bot {
-  id: number
-  name: string
-}
-interface Live {
-  handle: AvatarHandle
-  cycle: Array<{ state: StateId; duration: number }>
-  timer: number
-}
-
 const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(Math.random() * arr.length)]!
-const counts = [8, 12, 16, 24]
+const counts = [8, 12, 16, 24, 30]
 const count = ref(12)
-const bots = ref<Bot[]>([])
-const pokedId = ref<number | null>(null)
+const bots = ref<CharacterDef[]>([])
+const pokedId = ref<string | null>(null)
 
-const hosts = new Map<number, HTMLElement>()
-const live = new Map<number, Live>()
-let nameDeck: string[] = []
+const hosts = new Map<string, HTMLElement>()
+const live = new Map<string, CharacterAvatarHandle>()
+const timers = new Map<string, number>()
 
-function shuffledNames(): string[] {
-  const deck = [...NAMES]
+function shuffledCast(): CharacterDef[] {
+  const deck = [...CHARACTERS]
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[deck[i], deck[j]] = [deck[j]!, deck[i]!]
@@ -59,97 +36,63 @@ function shuffledNames(): string[] {
   return deck
 }
 
-function randomCycle(): Live['cycle'] {
-  const n = 2 + Math.floor(Math.random() * 2)
-  return Array.from({ length: n }, () => ({
-    state: pick(FUN_POOL),
-    duration: 1.8 + Math.random() * 1.6
-  }))
-}
-
-function setHost(id: number, el: unknown) {
+function setHost(id: string, el: unknown) {
   if (el instanceof HTMLElement) hosts.set(id, el)
   else hosts.delete(id)
 }
 
-function spawn(bot: Bot) {
-  const host = hosts.get(bot.id)
-  if (!host) return
-  const handle = createAvatar(host, {
-    size: 84,
-    shape: pick(SHAPES).id,
-    color: pick(COLORS).id,
-    expression: pick(EXPRESSIONS).id
-  })
-  const cycle = randomCycle()
-  handle.setCycle(cycle)
-  live.set(bot.id, { handle, cycle, timer: 0 })
+function groove(id: string) {
+  const handle = live.get(id)
+  if (!handle) return
+  handle.setMotion(pick(FUN_POOL))
+  timers.set(id, window.setTimeout(() => groove(id), 2200 + Math.random() * 2200))
 }
 
 function teardown() {
-  for (const l of live.values()) {
-    clearTimeout(l.timer)
-    l.handle.destroy()
-  }
+  for (const handle of live.values()) handle.destroy()
   live.clear()
+  for (const timer of timers.values()) window.clearTimeout(timer)
+  timers.clear()
 }
 
 async function buildFloor() {
   teardown()
-  nameDeck = shuffledNames()
-  bots.value = Array.from({ length: count.value }, (_, i) => ({
-    id: i,
-    name: nameDeck[i % nameDeck.length]!
-  }))
+  bots.value = shuffledCast().slice(0, count.value)
   await nextTick()
-  for (const bot of bots.value) spawn(bot)
+  bots.value.forEach((bot, i) => {
+    const host = hosts.get(bot.id)
+    if (!host) return
+    live.set(bot.id, createCharacterAvatar(host, {
+      character: bot.id,
+      motion: pick(FUN_POOL),
+      size: 104,
+      backdrop: true,
+      offset: i * 0.43
+    }))
+    timers.set(bot.id, window.setTimeout(() => groove(bot.id), 2000 + Math.random() * 2400))
+  })
 }
 
-function poke(bot: Bot) {
-  const l = live.get(bot.id)
-  if (!l) return
-  clearTimeout(l.timer)
-  l.handle.setState(pick(REACTIONS))
+function conduct(motion: MotionId, thenGroove = true) {
+  for (const [id, handle] of live) {
+    window.clearTimeout(timers.get(id))
+    handle.setMotion(motion)
+    if (thenGroove) {
+      timers.set(id, window.setTimeout(() => groove(id), 2600 + Math.random() * 900))
+    }
+  }
+}
+
+function poke(bot: CharacterDef) {
+  const handle = live.get(bot.id)
+  if (!handle) return
+  window.clearTimeout(timers.get(bot.id))
+  handle.setMotion('celebrate')
   pokedId.value = bot.id
   window.setTimeout(() => {
     if (pokedId.value === bot.id) pokedId.value = null
   }, 350)
-  l.timer = window.setTimeout(() => l.handle.setCycle(l.cycle), 1750)
-}
-
-function danceAll() {
-  for (const l of live.values()) {
-    clearTimeout(l.timer)
-    l.cycle = [
-      { state: 'dance', duration: 2.2 },
-      { state: pick(['swing', 'wiggle', 'spin'] as StateId[]), duration: 2 },
-      { state: 'dance', duration: 2.2 }
-    ]
-    l.handle.setCycle(l.cycle)
-  }
-}
-
-function chillAll() {
-  for (const l of live.values()) {
-    clearTimeout(l.timer)
-    l.cycle = [
-      { state: 'float', duration: 3.4 },
-      { state: 'idle', duration: 3 }
-    ]
-    l.handle.setCycle(l.cycle)
-  }
-}
-
-function celebrateAll() {
-  let i = 0
-  for (const bot of bots.value) {
-    const l = live.get(bot.id)
-    if (!l) continue
-    clearTimeout(l.timer)
-    const delay = i++ * 90
-    window.setTimeout(() => l.handle.setState(pick(REACTIONS)), delay)
-    l.timer = window.setTimeout(() => l.handle.setCycle(l.cycle), delay + 1750)
-  }
+  timers.set(bot.id, window.setTimeout(() => groove(bot.id), 2400))
 }
 
 onMounted(buildFloor)
@@ -162,20 +105,21 @@ onBeforeUnmount(teardown)
       <div class="mb-1 flex items-baseline justify-between">
         <div class="flex gap-4 text-sm">
           <a href="index.html" class="text-[var(--muted)] underline-offset-2 hover:underline">← Studio</a>
+          <a href="characters.html" class="text-[var(--muted)] underline-offset-2 hover:underline">Characters</a>
           <a href="chat.html" class="text-[var(--muted)] underline-offset-2 hover:underline">Chat demo</a>
         </div>
-        <span class="text-xs tracking-wide text-[var(--muted)]">ROGUE · AVATAR PARTY</span>
+        <span class="text-xs tracking-wide text-[var(--muted)]">ROGUE · CHARACTER PARTY</span>
       </div>
 
-      <h1 class="mt-3 text-center text-3xl font-bold">🎉 Avatar Party</h1>
+      <h1 class="mt-3 text-center text-3xl font-bold">🎉 Character Party</h1>
       <p class="mt-1 text-center text-sm text-[var(--muted)]">
-        Every bot below has a random face and its own groove. Click one to make it celebrate.
+        Daruma, Thạch Sao, Bé Cụt và cả dàn — mỗi con một điệu riêng. Bấm vào một con để nó ăn mừng.
       </p>
 
       <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-        <button type="button" class="cursor-pointer rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-sm font-medium transition hover:bg-black/5" @click="danceAll">💃 Dance all</button>
-        <button type="button" class="cursor-pointer rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-sm font-medium transition hover:bg-black/5" @click="celebrateAll">🎉 Celebrate</button>
-        <button type="button" class="cursor-pointer rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-sm font-medium transition hover:bg-black/5" @click="chillAll">😌 Chill</button>
+        <button type="button" class="cursor-pointer rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-sm font-medium transition hover:bg-black/5" @click="conduct('dance')">💃 Dance all</button>
+        <button type="button" class="cursor-pointer rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-sm font-medium transition hover:bg-black/5" @click="conduct('celebrate')">🎉 Celebrate</button>
+        <button type="button" class="cursor-pointer rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-sm font-medium transition hover:bg-black/5" @click="conduct('sleep')">😌 Chill</button>
         <button type="button" class="cursor-pointer rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-sm font-medium transition hover:bg-black/5" @click="buildFloor">🎲 Shuffle the floor</button>
         <label class="ml-1 flex items-center gap-1.5 text-sm text-[var(--muted)]">
           Bots
@@ -192,16 +136,16 @@ onBeforeUnmount(teardown)
           type="button"
           class="cursor-pointer rounded-3xl border border-[var(--line)] bg-white px-2 pt-3 pb-2 shadow-sm transition hover:shadow"
           :class="pokedId === bot.id && 'scale-105'"
-          :title="`Poke ${bot.name}`"
+          :title="`Chọc ${bot.name}`"
           @click="poke(bot)"
         >
-          <div :ref="(el) => setHost(bot.id, el)" class="mx-auto h-[84px] w-[84px]"></div>
+          <div :ref="(el) => setHost(bot.id, el)" class="mx-auto h-[104px] w-[104px]"></div>
           <p class="mt-1 truncate text-center text-sm font-medium">{{ bot.name }}</p>
         </button>
       </div>
 
       <p class="mt-5 text-center text-xs leading-relaxed text-[var(--muted)]">
-        One engine, a whole party: 67 animation states · 20 shapes · 52 expressions · 36 colours.<br />
+        30 nhân vật · 15 chuyển động mượt · chớp mắt tự nhiên.<br />
         Powered by <code>@theowlops/rogue-avatar-core</code>.
       </p>
     </div>

@@ -74,3 +74,24 @@ export {
 } from './bot/cycles.js'
 export { RAYON, DEMI_VIEWBOX } from './bot/repere.js'
 export { NOTIF_BLUE, type DotRender, type ArcRender } from './bot/decor.js'
+
+export {
+  CHARACTERS,
+  CHARACTER_BY_ID,
+  MOTIONS,
+  PHASE_MOTIONS,
+  blinkAt,
+  characterOrThrow,
+  createCharacterAvatar,
+  renderCharacterSvg,
+  sampleMotion,
+  type AccessoryKind,
+  type CharacterAvatarHandle,
+  type CharacterAvatarOptions,
+  type CharacterDef,
+  type CharacterRenderOptions,
+  type FaceKind,
+  type MotionId,
+  type MotionTransform,
+  type Species
+} from './characters.js'
